@@ -13,3 +13,11 @@
   "d1_databases": [{ "binding": "DB", "database_name": "alliance-db" }],
   "observability": { "enabled": true }
 }
+
+{
+  // ...
+  "vars": {
+    "ADMIN_PASSWORD": "H@vil@2027"
+  },
+  // ...
+}
