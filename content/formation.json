@@ -1,0 +1,71 @@
+{
+  "_note": "Contenu de départ à faire relire et compléter par vos pasteurs. Modifiez ce fichier, aucun redémarrage n’est nécessaire. 'answer' = position (à partir de 0) de la bonne réponse.",
+  "pass_mark": 70,
+  "modules": [
+    {
+      "id": 1,
+      "title": "Le mariage selon Dieu",
+      "refs": "Genèse 2:18-24 ; Matthieu 19:4-6",
+      "text": [
+        "Le mariage n’est pas une invention humaine. Dieu l’a institué dès la création : l’homme et la femme sont unis pour ne former qu’une seule chair, dans une alliance qui engage devant Dieu.",
+        "Avant de chercher quelqu’un, il faut comprendre ce que l’on cherche : un partenaire de vie, un compagnon de service et de foi, et non une solution à la solitude ou aux pressions de l’entourage."
+      ],
+      "quiz": [
+        { "q": "Selon Genèse 2, pourquoi Dieu a-t-il créé la femme ?", "options": ["Parce qu’il n’est pas bon que l’homme soit seul", "Parce que l’homme avait besoin d’un ouvrier", "Parce que le jardin était trop grand"], "answer": 0 },
+        { "q": "Que dit Jésus en Matthieu 19 à propos de l’union du mariage ?", "options": ["Le mariage est une affaire de famille uniquement", "Le mariage dure tant que les deux sont d’accord", "Ce que Dieu a uni, que l’homme ne le sépare pas"], "answer": 2 }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Aimer et respecter",
+      "refs": "Éphésiens 5:21-33 ; 1 Pierre 3:7",
+      "text": [
+        "La Bible décrit un mariage où chacun donne : le mari aime sa femme comme le Christ a aimé l’Église, jusqu’à se donner lui-même ; l’épouse respecte son mari. Tous deux se soumettent les uns aux autres dans la crainte du Christ.",
+        "Cet amour est une décision de chaque jour, pas seulement un sentiment. Il se prépare dès maintenant, dans la manière dont on traite ses proches et ses frères et sœurs en Christ."
+      ],
+      "quiz": [
+        { "q": "Éphésiens 5 compare l’amour du mari à celui de qui ?", "options": ["D’un roi pour son peuple", "Du Christ pour l’Église", "D’un berger pour ses brebis"], "answer": 1 },
+        { "q": "Quelle attitude Éphésiens 5:21 demande-t-il aux deux époux ?", "options": ["Se soumettre les uns aux autres dans la crainte du Christ", "Chacun garde son indépendance", "Le plus âgé décide de tout"], "answer": 0 }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Communiquer et pardonner",
+      "refs": "Éphésiens 4:26, 32 ; Proverbes 15:1 ; Colossiens 3:13",
+      "text": [
+        "Tous les couples vivent des désaccords. La Bible ne demande pas de les éviter mais de les traiter avec sagesse : parler avec douceur, ne pas laisser la colère s’installer, et pardonner comme le Seigneur a pardonné.",
+        "Apprendre à écouter, à reconnaître ses torts et à demander pardon est l’une des meilleures préparations au mariage."
+      ],
+      "quiz": [
+        { "q": "Que recommande Éphésiens 4:26 à propos de la colère ?", "options": ["Ne jamais l’exprimer", "Attendre une semaine avant de parler", "Que le soleil ne se couche pas sur elle"], "answer": 2 },
+        { "q": "Selon Proverbes 15:1, qu’est-ce qui apaise la fureur ?", "options": ["Une réponse douce", "Le silence prolongé", "Une réponse ferme"], "answer": 0 }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Pureté et préparation",
+      "refs": "1 Thessaloniciens 4:3-7 ; Hébreux 13:4",
+      "text": [
+        "Dieu appelle ses enfants à la sainteté et à la maîtrise de soi avant le mariage. L’intimité physique est réservée au mariage, que l’Écriture invite à honorer.",
+        "Vivre cette période dans la pureté protège la confiance du futur couple. Entourez-vous de conseils : pasteur, responsables, couples mûrs dans la foi."
+      ],
+      "quiz": [
+        { "q": "Comment Hébreux 13:4 invite-t-il à considérer le mariage ?", "options": ["Comme facultatif pour le chrétien", "Comme une union à honorer", "Comme une étape à retarder le plus possible"], "answer": 1 },
+        { "q": "Quel est le but de vivre cette période dans la pureté ?", "options": ["Prouver sa valeur aux autres", "Éviter que la famille ne s’en aperçoive", "Protéger la confiance du futur couple"], "answer": 2 }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Familles, argent et projet de vie",
+      "refs": "Genèse 2:24 ; Proverbes 24:3 ; Luc 14:28",
+      "text": [
+        "« L’homme quittera son père et sa mère » : le mariage fonde un nouveau foyer, tout en gardant le respect des deux familles. Il faut préparer cette transition en parlant clairement des attentes de chacun.",
+        "L’argent, le lieu de vie, le travail et les enfants se discutent avant le mariage. Jésus invite à calculer la dépense avant de bâtir, et les Proverbes rappellent qu’une maison se construit par la sagesse."
+      ],
+      "quiz": [
+        { "q": "Que signifie « quitter son père et sa mère » (Genèse 2:24) ?", "options": ["Fonder un nouveau foyer tout en respectant les deux familles", "Couper tout contact avec ses parents", "S’installer chez les parents de l’épouse"], "answer": 0 },
+        { "q": "Que recommande Luc 14:28 avant de construire une tour ?", "options": ["Demander un prêt", "Calculer la dépense", "Attendre un signe"], "answer": 1 }
+      ]
+    }
+  ]
+}

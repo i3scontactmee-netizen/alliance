@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alliance — se préparer, puis se rencontrer pour le mariage</title>
+<style>
+:root{--ink:#1e2433;--paper:#f2f4f1;--wine:#6e1f3a;--line:#c9d0ca;--ok:#2f6b4f;--wait:#8a6212;--no:#a32d2d;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:36rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+h1,h2{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:600;line-height:1.15;margin:0}
+h1{font-size:clamp(2rem,7vw,2.9rem);color:var(--wine);letter-spacing:-.01em}
+h2{font-size:1.35rem;margin:1.75rem 0 .75rem}
+.lead{margin:.75rem 0 2rem;max-width:30rem}
+.tabs{display:flex;gap:1.5rem;border-bottom:1px solid var(--line);margin-bottom:1.25rem}
+.tabs button{background:none;border:0;padding:.6rem 0;font:inherit;color:inherit;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button.on{border-color:var(--wine);font-weight:600}
+label{display:block;margin:0 0 1rem;font-size:.92rem;font-weight:600}
+input,select,textarea{display:block;width:100%;margin-top:.3rem;padding:.65rem .7rem;font:inherit;font-weight:400;background:var(--white);border:1px solid var(--line);border-radius:4px;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}
+@media(max-width:30rem){.row{grid-template-columns:1fr}}
+small{display:block;font-weight:400;color:#56607a;margin-top:.25rem}
+button.main{background:var(--wine);color:var(--white);border:0;border-radius:4px;padding:.75rem 1.4rem;font:inherit;font-weight:600;cursor:pointer}
+button.ghost{background:none;border:1px solid var(--line);border-radius:4px;padding:.45rem .9rem;font:inherit;cursor:pointer;color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #b9798f;outline-offset:2px}
+.err{color:var(--no);min-height:1.5rem;margin:.75rem 0 0}
+.ok{color:var(--ok)}
+ol.path{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+ol.path li{position:relative;padding:0 0 1.5rem 1.5rem}
+ol.path li::before{content:"";position:absolute;left:-7px;top:.45rem;width:12px;height:12px;border-radius:50%;background:var(--paper);border:2px solid var(--line)}
+ol.path li.done::before{background:var(--ok);border-color:var(--ok)}
+ol.path li.wait::before{border-color:var(--wait)}
+ol.path li.bad::before{background:var(--no);border-color:var(--no)}
+ol.path b{display:block}
+.s-done{color:var(--ok)}.s-wait{color:var(--wait)}.s-bad{color:var(--no)}.s-lock{color:#6b7488}
+.card{background:var(--white);border:1px solid var(--line);border-radius:4px;padding:1rem;margin-bottom:.9rem}
+.card p{margin:.2rem 0}
+.actions{display:flex;gap:.6rem;margin-top:.75rem;flex-wrap:wrap}
+header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:1.5rem}
+a{color:var(--wine)}
+table{border-collapse:collapse;width:100%;font-size:.88rem}th,td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600;white-space:nowrap}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const app = document.getElementById("app");
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+async function api(url, opts = {}) {
+  const r = await fetch(url, opts);
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || "Une erreur est survenue.");
+  return d;
+}
+const post = (url, body) => api(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+const field = (name, label, type = "text", hint = "", extra = "") =>
+  `<label>${label}<input name="${name}" type="${type}" ${extra}>${hint ? `<small>${hint}</small>` : ""}</label>`;
+
+function intro() {
+  return `<h1>Alliance</h1><p class="lead">Une plateforme pour les chrétiens célibataires qui veulent se marier. On se prépare d’abord, avec une formation sur le mariage selon la Bible. Les contacts s’ouvrent ensuite.</p>`;
+}
+
+function authView(tab = "login", msg = "") {
+  app.style.maxWidth = "";
+  const login = `<form id="f">${field("login", "Nom d’utilisateur ou e-mail", "text", "", "required autocomplete=username")}${field("password", "Mot de passe", "password", "", "required autocomplete=current-password")}<button class="main">Se connecter</button></form><p><a href="#" id="forgot">Mot de passe oublié ?</a></p>`;
+  const reg = `<form id="f">
+    <div class="row">${field("username", "Nom d’utilisateur", "text", "", "required")}${field("full_name", "Nom complet", "text", "Visible seulement par l’équipe et votre pasteur", "required")}</div>
+    <div class="row">${field("email", "E-mail", "email", "", "required")}${field("phone", "Téléphone", "tel")}</div>
+    ${field("password", "Mot de passe", "password", "8 caractères minimum", "required minlength=8 autocomplete=new-password")}
+    <div class="row">
+      <label>Genre<select name="gender" required><option value="">Choisir</option><option value="homme">Homme</option><option value="femme">Femme</option></select></label>
+      ${field("birth_date", "Date de naissance", "date", "18 ans minimum", "required")}
+    </div>
+    ${field("acte", "Photo de l’acte de naissance", "file", "Photo JPG ou PNG (réduite automatiquement) ou PDF de moins de 700 Ko. Vu uniquement par l’équipe de vérification.", "required accept=image/jpeg,image/png,application/pdf")}
+    ${field("church", "Nom complet de votre Église ou Assemblée", "text", "", "required")}
+    <div class="row">${field("pastor_name", "Nom de votre pasteur", "text", "", "required")}${field("pastor_contact", "Contact du pasteur", "text", "Téléphone, WhatsApp ou e-mail", "required")}</div>
+    <button class="main">Créer mon compte</button></form>`;
+  app.innerHTML = `${intro()}<div class="tabs"><button id="t1" class="${tab === "login" ? "on" : ""}">Connexion</button><button id="t2" class="${tab === "reg" ? "on" : ""}">Inscription</button></div>${msg ? `<p class="ok">${msg}</p>` : ""}${tab === "login" ? login : reg}<p class="err" id="err"></p>`;
+  document.getElementById("t1").onclick = () => authView("login");
+  document.getElementById("t2").onclick = () => authView("reg");
+  const fg = document.getElementById("forgot");
+  if (fg) fg.onclick = (e) => { e.preventDefault(); forgotView(); };
+  document.getElementById("f").onsubmit = async (e) => {
+    e.preventDefault();
+    const err = document.getElementById("err");
+    err.textContent = "";
+    try {
+      if (tab === "login") {
+        await post("/api/login", Object.fromEntries(new FormData(e.target)));
+        dashboard();
+      } else {
+        const fd = new FormData(e.target); fd.set("acte", await shrink(fd.get("acte"))); await api("/api/register", { method: "POST", body: fd });
+        authView("login", "Compte créé. L’équipe va vérifier votre acte de naissance et contacter votre pasteur. Connectez-vous pour suivre votre dossier.");
+      }
+    } catch (x) { err.textContent = x.message; }
+  };
+}
+
+const LBL = { pending: ["En attente", "wait"], approved: ["Validé", "done"], confirmed: ["Confirmé", "done"], rejected: ["Refusé", "bad"], todo: ["À faire", "wait"], finished: ["Terminée", "done"], unlocked: ["Débloqué", "done"] };
+function step(title, status, text) {
+  const [l, k] = LBL[status] || ["Verrouillé", "lock"];
+  return `<li class="${k === "lock" ? "" : k}"><b>${title} <span class="s-${k}">· ${l}</span></b>${text}</li>`;
+}
+
+async function dashboard() {
+  let me;
+  try { me = await api("/api/me"); } catch { return authView(); }
+  app.style.maxWidth = me.role === "user" ? "" : "64rem";
+  const rank = { verifie: 1, formation_validee: 2 }[me.status] || 0;
+  const msg = rank === 2 ? (me.profile_done ? "Formation terminée. Vous pouvez chercher des profils." : "Formation terminée. Complétez votre profil pour apparaître dans les recherches.")
+    : rank === 1 ? "Votre identité est vérifiée. Terminez la formation pour débloquer les rencontres."
+    : me.status === "refuse" ? "Votre dossier a été refusé. Contactez l’équipe pour le corriger."
+    : "Votre dossier est en cours de vérification.";
+  const go = rank === 1 ? `<br><button class="main" id="go" style="margin-top:.6rem">Ouvrir la formation</button>` : "";
+  app.innerHTML = `<header><h1 style="font-size:1.8rem">Alliance</h1><button class="ghost" id="out">Se déconnecter</button></header>
+  <h2>Bonjour ${esc(me.full_name)}</h2>
+  ${me.role !== "user" ? `<div id="admin"></div>` : `<p>${msg}</p>
+  <ol class="path">
+    ${step("Acte de naissance", me.acte_status, "Contrôlé par l’équipe pour confirmer votre âge.")}
+    ${step("Confirmation du pasteur", me.pastor_status, `L’équipe contacte ${esc(me.pastor_name)} pour confirmer que vous êtes membre de ${esc(me.church)}.`)}
+    ${step("Formation sur le mariage", rank === 2 ? "finished" : rank === 1 ? "todo" : "locked", `Obligatoire avant tout contact.${go}`)}
+    ${step("Rencontres", rank === 2 ? "unlocked" : "locked", `Entre hommes et femmes uniquement, après la formation.${rank === 2 ? `<br><span class="actions" style="margin-top:.6rem"><button class="main" id="srch">Chercher des profils</button><button class="ghost" id="prof">Mon profil</button></span>` : ""}`)}
+  </ol>
+  <p style="margin-top:2.5rem"><button class="ghost" id="del">Supprimer mon compte</button></p>`}`;
+  document.getElementById("out").onclick = async () => { await post("/api/logout", {}); authView(); };
+  if (me.role !== "user") adminView(me);
+  const g = document.getElementById("go");
+  if (g) g.onclick = formationView;
+  const dl = document.getElementById("del");
+  if (dl) dl.onclick = deleteView;
+  const sr = document.getElementById("srch");
+  if (sr) { sr.onclick = searchView; document.getElementById("prof").onclick = profileView; }
+}
+
+async function formationView() {
+  const f = await api("/api/formation");
+  app.innerHTML = `<header><h1 style="font-size:1.8rem">Formation</h1><button class="ghost" id="back">Retour</button></header>
+  <p>Réussissez le quiz de chaque module (${f.pass_mark} % minimum) pour ouvrir le suivant. Vous pouvez recommencer autant de fois que nécessaire.</p>
+  <ol class="path">${f.modules.map((m) => {
+    const k = m.passed ? "done" : m.locked ? "lock" : "wait";
+    return `<li class="${k === "lock" ? "" : k}"><b>${esc(m.title)} <span class="s-${k}">· ${m.passed ? "Validé" : m.locked ? "Verrouillé" : "À faire"}</span></b>${m.locked ? "" : `<button class="ghost" data-m="${m.id}">${m.passed ? "Relire" : "Ouvrir"}</button>`}</li>`;
+  }).join("")}</ol>`;
+  document.getElementById("back").onclick = dashboard;
+  app.querySelectorAll("button[data-m]").forEach((b) => b.onclick = () => moduleView(b.dataset.m));
+}
+
+async function moduleView(id) {
+  const m = await api(`/api/formation/${id}`);
+  app.innerHTML = `<header><h1 style="font-size:1.8rem">Formation</h1><button class="ghost" id="back">Retour</button></header>
+  <h2 style="margin-top:0">${esc(m.title)}</h2><p><small>${esc(m.refs)}</small></p>
+  ${m.text.map((p) => `<p>${esc(p)}</p>`).join("")}
+  <h2>Quiz</h2>
+  <form id="q">${m.quiz.map((q, i) => `<fieldset class="card"><legend><b>${esc(q.q)}</b></legend>${q.options.map((o, j) =>
+    `<label style="font-weight:400"><input type="radio" name="a${i}" value="${j}" required style="display:inline;width:auto;margin:0 .5rem 0 0">${esc(o)}</label>`).join("")}</fieldset>`).join("")}
+    <button class="main">Valider mes réponses</button></form><div id="res"></div>`;
+  document.getElementById("back").onclick = formationView;
+  document.getElementById("q").onsubmit = async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target), res = document.getElementById("res");
+    try {
+      const r = await post(`/api/formation/${id}/quiz`, { answers: m.quiz.map((_, i) => Number(fd.get("a" + i))) });
+      e.target.querySelectorAll("fieldset").forEach((fs, i) => fs.style.borderColor = r.results[i] ? "var(--ok)" : "var(--no)");
+      res.innerHTML = `<p class="${r.passed ? "ok" : "err"}">Score : ${r.score} %. ${r.passed ? "Module validé." : "Relisez le module puis réessayez : les réponses en rouge sont à corriger."}</p>` +
+        (r.done ? `<p class="ok">Formation terminée.</p><button class="main" id="nx">Retour à mon parcours</button>`
+          : r.passed ? `<button class="main" id="nx">Retour à la formation</button>` : "");
+      const nx = document.getElementById("nx");
+      if (nx) nx.onclick = r.done ? dashboard : formationView;
+    } catch (x) { res.innerHTML = `<p class="err">${esc(x.message)}</p>`; }
+  };
+}
+
+function profileEdit(p) {
+  const tx = (n, l, req = "") => field(n, l, "text", "", `value="${esc(p[n])}" ${req}`);
+  const ta = (n, l, h, req = "") => `<label>${l}<textarea name="${n}" rows="3" maxlength="1000" ${req}>${esc(p[n])}</textarea>${h ? `<small>${h}</small>` : ""}</label>`;
+  const ck = (n, l) => `<label style="font-weight:400"><input type="checkbox" name="${n}" ${p[n] === 0 ? "" : "checked"} style="display:inline;width:auto;margin:0 .5rem 0 0">${l}</label>`;
+  app.innerHTML = `<header><h1 style="font-size:1.8rem">Mon profil</h1><button class="ghost" id="back">Retour</button></header>
+  <form id="pf"><div class="row">${tx("city", "Ville", "required")}${tx("country", "Pays", "required")}</div>
+  ${tx("profession", "Profession")}${tx("languages", "Langues parlées")}${tx("ministry", "Service dans votre Église")}
+  ${ta("looking_for", "Ce que vous attendez du mariage", "")}
+  ${ta("bio", "Présentation", "Quelques lignes sur vous, votre foi et votre quotidien.", "required")}
+  ${field("photo", "Photo de profil", "file", "JPG ou PNG, réduite automatiquement. Visible seulement par les membres qui ont terminé la formation.", "accept=image/jpeg,image/png")}
+  ${ck("share_phone", "Partager mon téléphone avec les profils qui consultent mon contact")}${ck("share_email", "Partager mon e-mail avec les profils qui consultent mon contact")}
+  <p><button class="main">Enregistrer mon profil</button></p></form><p class="err" id="err"></p>`;
+  document.getElementById("back").onclick = () => (p.profile_done ? profileView() : dashboard());
+  document.getElementById("pf").onsubmit = async (e) => {
+    e.preventDefault();
+    try { const fd = new FormData(e.target); fd.set("photo", await shrink(fd.get("photo"))); await api("/api/profile", { method: "POST", body: fd }); profileView(); }
+    catch (x) { document.getElementById("err").textContent = x.message; }
+  };
+}
+
+function profileCard(u, own = false) {
+  const rows = [["Profession", u.profession], ["Service dans l’Église", u.ministry], ["Langues", u.languages], ["Attentes", u.looking_for], ["Présentation", u.bio]].filter(([, v]) => v);
+  const pic = u.has_photo
+    ? `<img src="/api/photo/${u.id}" alt="" style="width:96px;height:96px;object-fit:cover;border-radius:50%;flex:none">`
+    : `<div aria-hidden="true" style="width:96px;height:96px;border-radius:50%;background:var(--wine);color:#fff;display:grid;place-items:center;font:600 2rem Georgia,serif;flex:none">${esc(u.username[0].toUpperCase())}</div>`;
+  return `<div class="card" style="display:flex;gap:1.1rem;flex-wrap:wrap">${pic}<div style="flex:1;min-width:14rem">
+    <h2 style="margin:0">${esc(u.username)}, ${u.age} ans</h2>
+    <p style="margin:.2rem 0 .8rem;color:#56607a">${esc(u.city)}, ${esc(u.country)}<br>${esc(u.church)}</p>
+    <dl style="margin:0">${rows.map(([l, v]) => `<dt style="font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:#56607a;margin-top:.7rem">${l}</dt><dd style="margin:.1rem 0 0">${esc(v)}</dd>`).join("")}</dl>
+    ${own ? "" : `<p><button class="ghost" data-c="${u.id}">Voir le contact</button></p><p id="c${u.id}"></p>`}</div></div>`;
+}
+
+async function profileView() {
+  const p = await api("/api/profile");
+  if (!p.profile_done) return profileEdit(p);
+  const shared = [p.share_phone && "votre téléphone", p.share_email && "votre e-mail"].filter(Boolean).join(" et ");
+  app.innerHTML = `<header><h1 style="font-size:1.8rem">Mon profil</h1><button class="ghost" id="back">Retour</button></header>
+  ${profileCard(p, true)}
+  <p>Voici ce que voient les membres qui ont terminé la formation. ${shared ? `Vous partagez ${shared}.` : "Vous ne partagez aucun contact."}</p>
+  <button class="main" id="edit">Modifier mon profil</button>`;
+  document.getElementById("back").onclick = dashboard;
+  document.getElementById("edit").onclick = () => profileEdit(p);
+}
+
+async function searchView() {
+  app.innerHTML = `<header><h1 style="font-size:1.8rem">Rencontres</h1><button class="ghost" id="back">Retour</button></header>
+  <form id="sf"><div class="row">${field("min_age", "Âge minimum", "number", "", "min=18 max=99")}${field("max_age", "Âge maximum", "number", "", "min=18 max=99")}</div>
+  <div class="row">${field("country", "Pays")}${field("city", "Ville")}</div><button class="main">Chercher</button></form><div id="list" style="margin-top:1.5rem"></div>`;
+  document.getElementById("back").onclick = dashboard;
+  const load = async () => {
+    const qs = new URLSearchParams([...new FormData(document.getElementById("sf"))].filter(([, v]) => v)).toString();
+    const list = await api("/api/rencontres?" + qs), box = document.getElementById("list");
+    box.innerHTML = list.length ? list.map((u) => profileCard(u)).join("") : "<p>Aucun profil ne correspond pour le moment.</p>";
+    box.querySelectorAll("button[data-c]").forEach((b) => b.onclick = async () => {
+      const o = document.getElementById("c" + b.dataset.c);
+      try {
+        const c = await api(`/api/rencontres/${b.dataset.c}/contact`);
+        o.className = "ok";
+        o.innerHTML = [c.phone && `Téléphone ou WhatsApp : ${esc(c.phone)}`, c.email && `E-mail : ${esc(c.email)}`].filter(Boolean).join("<br>") || "Cette personne n’a partagé aucun contact.";
+      } catch (x) { o.className = "err"; o.textContent = x.message; }
+    });
+  };
+  document.getElementById("sf").onsubmit = (e) => { e.preventDefault(); load(); };
+  load();
+}
+
+// Les fichiers sont stockés dans la base : on réduit les photos avant l'envoi
+async function shrink(f) {
+  if (!f || !f.size || !/^image\//.test(f.type) || f.size < 300000) return f;
+  const img = await createImageBitmap(f);
+  for (const [max, q] of [[1400, 0.75], [1000, 0.6], [700, 0.5]]) {
+    const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas");
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    const g = c.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(img, 0, 0, c.width, c.height);
+    const b = await new Promise((r) => c.toBlob(r, "image/jpeg", q));
+    if (b.size < 650000) return new File([b], f.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
+  }
+  return f;
+}
+
+function deleteView() {
+  app.innerHTML = `<header><h1 style="font-size:1.8rem">Supprimer mon compte</h1><button class="ghost" id="bk">Retour</button></header>
+  <p>Cette action est <b>définitive</b>. Votre compte et toutes vos données sont effacés de la base de données :</p>
+  <ul><li>votre profil et votre photo,</li><li>votre acte de naissance,</li><li>votre progression dans la formation,</li><li>votre historique sur la plateforme.</li></ul>
+  <p>Vous ne pourrez pas récupérer votre compte. Pour revenir, il faudra vous réinscrire et refaire la formation.</p>
+  <form id="f">${field("password", "Votre mot de passe", "password", "", "required autocomplete=current-password")}${field("confirm", "Pour confirmer, tapez SUPPRIMER", "text", "", "required autocomplete=off")}
+  <div class="actions"><button class="main" style="background:var(--no)">Supprimer définitivement mon compte</button><button type="button" class="ghost" id="no">Annuler</button></div></form><p class="err" id="err"></p>`;
+  document.getElementById("bk").onclick = document.getElementById("no").onclick = dashboard;
+  document.getElementById("f").onsubmit = async (e) => {
+    e.preventDefault();
+    try { await post("/api/account/delete", Object.fromEntries(new FormData(e.target))); authView("login", "Votre compte a été supprimé définitivement."); }
+    catch (x) { document.getElementById("err").textContent = x.message; }
+  };
+}
+
+function forgotView() {
+  app.innerHTML = `${intro()}<h2>Mot de passe oublié</h2><p>Saisissez votre nom d’utilisateur ou votre e-mail. Un lien de réinitialisation sera préparé pour vous.</p>
+  <form id="f">${field("login", "Nom d’utilisateur ou e-mail", "text", "", "required")}<div class="actions"><button class="main">Envoyer le lien</button><button type="button" class="ghost" id="bk">Retour</button></div></form><p id="msg" style="margin-top:1rem"></p>`;
+  document.getElementById("bk").onclick = () => authView();
+  document.getElementById("f").onsubmit = async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById("msg");
+    try {
+      await post("/api/forgot", Object.fromEntries(new FormData(e.target)));
+      msg.innerHTML = `<span class="ok">Si ce compte existe, un lien de réinitialisation a été préparé. Il est valable 1 heure. S’il ne vous parvient pas, demandez-en un à l’équipe.</span>`;
+    } catch (x) { msg.innerHTML = `<span class="err">${esc(x.message)}</span>`; }
+  };
+}
+
+function resetView(token) {
+  app.innerHTML = `${intro()}<h2>Nouveau mot de passe</h2><form id="f">${field("password", "Nouveau mot de passe", "password", "8 caractères minimum", "required minlength=8 autocomplete=new-password")}${field("again", "Confirmer le mot de passe", "password", "", "required minlength=8 autocomplete=new-password")}<button class="main">Enregistrer</button></form><p class="err" id="err"></p>`;
+  document.getElementById("f").onsubmit = async (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(e.target)), err = document.getElementById("err");
+    if (d.password !== d.again) { err.textContent = "Les deux mots de passe ne sont pas identiques."; return; }
+    try {
+      await post("/api/reset", { token, password: d.password });
+      history.replaceState(null, "", "/");
+      authView("login", "Mot de passe modifié. Vous pouvez vous connecter.");
+    } catch (x) { err.textContent = x.message; }
+  };
+}
+
+const SL = { en_verification: "En vérification", verifie: "Vérifié, en formation", formation_validee: "Formation validée", refuse: "Refusé" };
+const fmt = (d) => (d ? new Date(d.replace(" ", "T") + "Z").toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) : "jamais");
+const ageOf = (d) => Math.floor((Date.now() - new Date(d)) / 31557600000);
+const canDo = (me, p) => me.role === "admin" || (me.permissions || []).includes(p);
+const pill = (k) => (LBL[k] ? `<span class="s-${LBL[k][1]}">${LBL[k][0]}</span>` : esc(k));
+const table = (head, rows) => `<div style="overflow-x:auto"><table><thead><tr>${head.map((x) => `<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+const info = (l, v) => (v ? `<p style="margin:.15rem 0"><span style="color:#56607a">${l} :</span> ${esc(v)}</p>` : "");
+
+async function adminView(me, tab, preset) {
+  const box = document.getElementById("admin");
+  const tabs = [["stats", "Tableau de bord", canDo(me, "voir_comptes")], ["users", "Comptes", canDo(me, "voir_comptes")],
+    ["journal", "Journal", canDo(me, "voir_journal")], ["staff", "Collaborateurs", me.role === "admin"]].filter((t) => t[2]);
+  if (!tabs.length) { box.innerHTML = "<p>Aucun droit ne vous a encore été attribué. Contactez l’administrateur.</p>"; return; }
+  if (!tabs.some((t) => t[0] === tab)) tab = tabs[0][0];
+  box.innerHTML = `<div class="tabs">${tabs.map(([k, l]) => `<button data-t="${k}" class="${k === tab ? "on" : ""}">${l}</button>`).join("")}</div><div id="pane"></div>`;
+  box.querySelectorAll("button[data-t]").forEach((b) => b.onclick = () => adminView(me, b.dataset.t));
+  const pane = document.getElementById("pane");
+  try { await { stats: statsPane, users: usersPane, journal: journalPane, staff: staffPane }[tab](pane, me, preset); }
+  catch (x) { pane.innerHTML = `<p class="err">${esc(x.message)}</p>`; }
+}
+
+async function statsPane(p, me) {
+  const s = await api("/api/admin/stats");
+  const L = [["total", "Membres inscrits"], ["actes_en_attente", "Actes à vérifier"], ["pasteurs_en_attente", "Pasteurs à contacter"], ["en_verification", "En vérification"],
+    ["verifie", "En formation"], ["formation_validee", "Formation validée"], ["profils_visibles", "Profils visibles"], ["refuse", "Dossiers refusés"],
+    ["suspendus", "Comptes bloqués"], ["hommes", "Hommes"], ["femmes", "Femmes"], ["nouveaux_7j", "Inscrits ces 7 jours"]];
+  p.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.75rem">${L.map(([k, l]) => `<div class="card" style="margin:0"><b style="font-size:1.7rem;display:block">${s[k]}</b>${l}</div>`).join("")}</div>
+  <p style="margin-top:1.25rem"><button class="main" id="todo">Voir les dossiers à traiter</button></p>`;
+  document.getElementById("todo").onclick = () => adminView(me, "users", { filter: "todo" });
+}
+
+async function usersPane(p, me, preset = {}) {
+  const opt = (v, l, sel) => `<option value="${v}" ${sel === v ? "selected" : ""}>${l}</option>`;
+  p.innerHTML = `<form id="uf"><div class="row">${field("q", "Recherche", "text", "Nom, e-mail, Église ou pasteur")}
+    <label>Statut<select name="status">${opt("", "Tous", preset.status)}${Object.entries(SL).map(([k, l]) => opt(k, l, preset.status)).join("")}</select></label></div>
+    <label>Filtre<select name="filter">${opt("", "Aucun", preset.filter)}${opt("todo", "À traiter (acte ou pasteur en attente)", preset.filter)}${opt("suspended", "Comptes bloqués", preset.filter)}</select></label>
+    <button class="main">Filtrer</button></form><div id="ul" style="margin-top:1.25rem"></div>`;
+  const load = async () => {
+    const qs = new URLSearchParams([...new FormData(document.getElementById("uf"))].filter(([, v]) => v)).toString();
+    const { users, modules_total } = await api("/api/admin/users?" + qs), box = document.getElementById("ul");
+    box.innerHTML = users.length ? table(["Membre", "Église", "Statut", "Acte", "Pasteur", "Formation", "Inscrit le", "Dernière connexion", ""],
+      users.map((u) => `<tr><td><b>${esc(u.username)}</b>${u.suspended ? ' <span class="s-bad">bloqué</span>' : ""}<br>${esc(u.full_name)}<br><small>${esc(u.gender)}, ${ageOf(u.birth_date)} ans</small></td>
+        <td>${esc(u.church)}</td><td>${SL[u.status] || esc(u.status)}</td><td>${pill(u.acte_status)}</td><td>${pill(u.pastor_status)}</td>
+        <td>${u.modules_ok}/${modules_total}</td><td>${fmt(u.created_at)}</td><td>${fmt(u.last_login)}</td><td><button class="ghost" data-u="${u.id}">Ouvrir</button></td></tr>`)) : "<p>Aucun compte ne correspond.</p>";
+    box.querySelectorAll("button[data-u]").forEach((b) => b.onclick = () => userDetail(p, me, b.dataset.u));
+  };
+  document.getElementById("uf").onsubmit = (e) => { e.preventDefault(); load(); };
+  load();
+}
+
+async function userDetail(p, me, id) {
+  const u = await api(`/api/admin/users/${id}`);
+  p.innerHTML = `<p><button class="ghost" id="bk">Retour à la liste</button></p>
+  <h2 style="margin-top:.5rem">${esc(u.full_name)} (${esc(u.username)})</h2>
+  <p>${SL[u.status] || esc(u.status)}${u.suspended ? ` <b class="s-bad">Bloqué</b> : ${esc(u.suspend_reason)}` : ""}</p>
+  ${canDo(me, "gerer_statuts") ? `<div class="card" style="border-color:${u.suspended ? "var(--no)" : "var(--line)"}"><b>Blocage du compte</b><p style="margin:.2rem 0 .6rem">Un compte bloqué ne peut plus se connecter et n’apparaît plus dans les recherches.</p><input id="sr" placeholder="Motif (obligatoire pour bloquer)" maxlength="300"><div class="actions" style="margin-top:.6rem">${u.suspended ? `<button class="main" id="react">Débloquer le compte</button>` : `<button class="main" id="susp">Bloquer le compte</button>`}</div></div>` : ""}
+  ${canDo(me, "reinitialiser_mdp") ? `<div class="card"><b>Mot de passe</b><p style="margin:.2rem 0 .6rem">Générez un lien à transmettre au membre (par exemple sur WhatsApp) s’il ne peut pas réinitialiser son mot de passe lui-même. Le lien est valable 24 heures.</p><button class="ghost" id="rlbtn">Générer un lien de réinitialisation</button><p id="rl"></p></div>` : ""}
+  <div class="row"><div class="card"><b>Identité</b>${info("E-mail", u.email)}${info("Téléphone", u.phone)}${info("Genre", u.gender)}${info("Naissance", `${u.birth_date} (${ageOf(u.birth_date)} ans)`)}${info("Inscrit le", fmt(u.created_at))}${info("Dernière connexion", fmt(u.last_login))}</div>
+  <div class="card"><b>Église</b>${info("Église", u.church)}${info("Pasteur", u.pastor_name)}${info("Contact du pasteur", u.pastor_contact)}${info("Note", u.pastor_note)}</div></div>
+  <h2>Parcours</h2>
+  <div class="card"><b>Acte de naissance</b> : ${pill(u.acte_status)}
+    ${u.has_acte && canDo(me, "valider_actes") ? `<div class="actions"><a href="/api/admin/acte/${u.id}" target="_blank" rel="noopener">Ouvrir l’acte</a><button class="ghost" data-a="acte" data-d="yes">Valider</button><button class="ghost" data-a="acte" data-d="no">Refuser</button></div>` : ""}</div>
+  <div class="card"><b>Confirmation du pasteur</b> : ${pill(u.pastor_status)}
+    ${canDo(me, "valider_pasteurs") ? `<input id="pn" placeholder="Note (ex. appelé le 15/12, confirme)" maxlength="300" style="margin-top:.5rem"><div class="actions"><button class="ghost" data-a="pasteur" data-d="yes">Le pasteur confirme</button><button class="ghost" data-a="pasteur" data-d="no">Le pasteur refuse</button></div>` : ""}</div>
+  <div class="card"><b>Formation</b>${table(["Module", "Meilleur score", "État"], u.modules.map((m) => `<tr><td>${esc(m.title)}</td><td>${m.best_score != null ? m.best_score + " %" : "Aucun"}</td><td>${m.passed ? "Validé" : "À faire"}</td></tr>`))}</div>
+  <div class="card"><b>Profil et rencontres</b>
+    ${u.profile_done ? `${info("Lieu", u.city + ", " + u.country)}${info("Profession", u.profession)}${info("Langues", u.languages)}${info("Service", u.ministry)}${info("Attentes", u.looking_for)}${info("Présentation", u.bio)}` : "<p>Profil non complété.</p>"}
+    ${info("A consulté le contact de", u.consulted.map((c) => c.username).join(", "))}${info("Son contact a été consulté par", u.consulted_by ? u.consulted_by + " personne(s)" : "")}</div>
+  <h2>Note interne</h2><div class="card"><input id="nt" placeholder="Visible seulement par l’équipe" maxlength="500"><div class="actions" style="margin-top:.6rem"><button class="ghost" id="addnote">Ajouter la note</button></div></div>
+  <h2>Évolution du compte</h2>${table(["Date", "Type", "Détail", "Par"], u.events.map((e) => `<tr><td>${fmt(e.at)}</td><td>${esc(e.type)}</td><td>${esc(e.detail)}</td><td>${esc(e.actor || "Le membre ou le système")}</td></tr>`))}
+  ${me.role === "admin" ? `<h2>Suppression définitive</h2><div class="card" style="border-color:var(--no)"><p style="margin:0 0 .6rem">Seul l’administrateur peut supprimer le compte d’un membre. Le compte, le profil, l’acte de naissance, la photo et tout l’historique sont effacés sans retour possible.</p><input id="dr" placeholder="Motif (obligatoire)" maxlength="300"><input id="dc" placeholder="Tapez « ${esc(u.username)} » pour confirmer" style="margin-top:.5rem" autocomplete="off"><div class="actions" style="margin-top:.6rem"><button class="main" style="background:var(--no)" id="delbtn">Supprimer définitivement ce compte</button></div></div>` : ""}
+  <p class="err" id="err"></p>`;
+  const reload = () => userDetail(p, me, id);
+  const run = async (fn) => { try { await fn(); reload(); } catch (x) { document.getElementById("err").textContent = x.message; } };
+  const val = (i) => document.getElementById(i).value;
+  document.getElementById("bk").onclick = () => adminView(me, "users");
+  p.querySelectorAll("button[data-a]").forEach((b) => b.onclick = () => run(() => post(`/api/admin/${b.dataset.a}/${id}`, { decision: b.dataset.d, note: document.getElementById("pn")?.value || "" })));
+  const sp = document.getElementById("susp"), rc = document.getElementById("react");
+  if (sp) sp.onclick = () => run(() => post(`/api/admin/users/${id}/suspend`, { suspend: true, reason: val("sr") }));
+  if (rc) rc.onclick = () => run(() => post(`/api/admin/users/${id}/suspend`, { suspend: false, reason: val("sr") }));
+  document.getElementById("addnote").onclick = () => run(() => post(`/api/admin/users/${id}/note`, { text: val("nt") }));
+  const delBtn = document.getElementById("delbtn");
+  if (delBtn) delBtn.onclick = async () => {
+    try { await post(`/api/admin/users/${id}/delete`, { reason: val("dr"), confirm: val("dc") }); adminView(me, "users"); }
+    catch (x) { document.getElementById("err").textContent = x.message; }
+  };
+  const rb = document.getElementById("rlbtn");
+  if (rb) rb.onclick = async () => {
+    try {
+      const r = await post(`/api/admin/users/${id}/reset-link`, {});
+      document.getElementById("rl").innerHTML = `À transmettre au membre :<input readonly value="${esc(r.link)}" onclick="this.select()">`;
+    } catch (x) { document.getElementById("err").textContent = x.message; }
+  };
+}
+
+async function journalPane(p) {
+  const rows = await api("/api/admin/journal");
+  p.innerHTML = rows.length ? table(["Date", "Membre", "Type", "Détail", "Par"], rows.map((e) => `<tr><td>${fmt(e.at)}</td><td>${esc(e.username || "Compte supprimé")}</td><td>${esc(e.type)}</td><td>${esc(e.detail)}</td><td>${esc(e.actor || "Le membre ou le système")}</td></tr>`)) : "<p>Aucune activité enregistrée.</p>";
+}
+
+async function staffPane(p, me) {
+  const { staff, perms } = await api("/api/admin/staff");
+  const form = (s) => `<form id="sf2" class="card"><b>${s ? "Modifier " + esc(s.username) : "Nouveau collaborateur"}</b>
+    <div class="row">${s ? "" : field("username", "Nom d’utilisateur", "text", "", "required")}${field("full_name", "Nom complet", "text", "", `required value="${esc(s?.full_name)}"`)}</div>
+    <div class="row">${field("email", "E-mail", "email", "", `required value="${esc(s?.email)}"`)}${field("password", s ? "Nouveau mot de passe" : "Mot de passe", "password", s ? "Laisser vide pour le conserver" : "8 caractères minimum", s ? "minlength=8 autocomplete=new-password" : "required minlength=8 autocomplete=new-password")}</div>
+    <p><b>Droits</b><small>« Consulter les comptes » est nécessaire pour ouvrir les dossiers.</small></p>
+    ${perms.map((x) => `<label style="font-weight:400"><input type="checkbox" name="perm" value="${x.id}" ${s?.permissions.includes(x.id) ? "checked" : ""} style="display:inline;width:auto;margin:0 .5rem 0 0">${esc(x.label)}</label>`).join("")}
+    ${s ? `<label style="font-weight:400"><input type="checkbox" name="suspended" ${s.suspended ? "checked" : ""} style="display:inline;width:auto;margin:0 .5rem 0 0">Compte bloqué</label>` : ""}
+    <div class="actions"><button class="main">${s ? "Enregistrer" : "Créer le compte"}</button>${s ? `<button type="button" class="ghost" id="cancel">Annuler</button>` : ""}</div><p class="err" id="err"></p></form>`;
+  const render = (s) => {
+    p.innerHTML = form(s) + `<h2>Collaborateurs</h2>` + (staff.length ? table(["Compte", "Droits", "État", "Dernière connexion", ""], staff.map((t) =>
+      `<tr><td><b>${esc(t.username)}</b><br>${esc(t.full_name)}<br><small>${esc(t.email)}</small></td><td>${t.permissions.map((i) => esc(perms.find((x) => x.id === i)?.label || i)).join("<br>") || "Aucun"}</td>
+       <td>${t.suspended ? "Bloqué" : "Actif"}</td><td>${fmt(t.last_login)}</td><td><button class="ghost" data-s="${t.id}">Modifier</button></td></tr>`)) : "<p>Aucun collaborateur pour le moment.</p>");
+    p.querySelectorAll("button[data-s]").forEach((b) => b.onclick = () => render(staff.find((t) => t.id == b.dataset.s)));
+    const c = document.getElementById("cancel");
+    if (c) c.onclick = () => render(null);
+    document.getElementById("sf2").onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target), body = { ...Object.fromEntries(fd), permissions: fd.getAll("perm"), suspended: fd.has("suspended") };
+      try { await post(s ? `/api/admin/staff/${s.id}` : "/api/admin/staff", body); staffPane(p, me); }
+      catch (x) { document.getElementById("err").textContent = x.message; }
+    };
+  };
+  render(null);
+}
+
+const rm = location.pathname.match(/^\/reinitialiser\/(\w+)/);
+rm ? resetView(rm[1]) : dashboard();
+</script>
+</body>
+</html>
