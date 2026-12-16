@@ -14,10 +14,3 @@
   "observability": { "enabled": true }
 }
 
-{
-  // ...
-  "vars": {
-    "ADMIN_PASSWORD": "H@vil@2027"
-  },
-  // ...
-}
