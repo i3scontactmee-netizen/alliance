@@ -1,70 +1,394 @@
 {
-  "_note": "Contenu de départ à faire relire et compléter par vos pasteurs. Modifiez ce fichier, aucun redémarrage n’est nécessaire. 'answer' = position (à partir de 0) de la bonne réponse.",
+  "_note": "Contenu de départ, à faire relire et compléter par vos pasteurs. Après modification, envoyez le fichier sur GitHub : le site se met à jour tout seul. 'answer' = position (à partir de 0) de la bonne réponse. 'duree' = minutes estimées.",
   "pass_mark": 70,
   "modules": [
     {
       "id": 1,
       "title": "Le mariage selon Dieu",
-      "refs": "Genèse 2:18-24 ; Matthieu 19:4-6",
-      "text": [
-        "Le mariage n’est pas une invention humaine. Dieu l’a institué dès la création : l’homme et la femme sont unis pour ne former qu’une seule chair, dans une alliance qui engage devant Dieu.",
-        "Avant de chercher quelqu’un, il faut comprendre ce que l’on cherche : un partenaire de vie, un compagnon de service et de foi, et non une solution à la solitude ou aux pressions de l’entourage."
+      "refs": "Genèse 2:18-25 ; Proverbes 18:22 ; Malachie 2:14 ; Matthieu 19:4-6",
+      "duree": 10,
+      "intro": "Avant de chercher quelqu’un, il faut comprendre ce qu’est le mariage aux yeux de Dieu.",
+      "sections": [
+        {
+          "title": "Une alliance voulue par Dieu",
+          "paragraphs": [
+            "Le mariage n’est pas une invention humaine. Dès la création, Dieu constate qu’il n’est pas bon que l’homme soit seul et il fait pour lui une aide qui lui corresponde (Genèse 2:18). L’homme et la femme sont unis pour ne former qu’une seule chair (Genèse 2:24). Jésus rappelle cet ordre en Matthieu 19:4-6 : ce que Dieu a uni, l’homme ne doit pas le séparer.",
+            "Le prophète Malachie parle du mariage comme d’une alliance dont Dieu est témoin (Malachie 2:14). Se marier, ce n’est donc pas seulement s’aimer : c’est s’engager devant Dieu, devant l’Église et devant les familles."
+          ]
+        },
+        {
+          "title": "Ce que l’on cherche vraiment",
+          "paragraphs": [
+            "Un conjoint n’est pas une solution à la solitude, à la pression de l’entourage ou à l’âge qui avance. On cherche un compagnon de vie, de foi et de service avec qui bâtir un foyer qui honore Dieu. Les Proverbes disent que celui qui trouve une épouse trouve le bonheur et obtient une faveur de l’Éternel (Proverbes 18:22)."
+          ]
+        }
+      ],
+      "retenir": [
+        "Le mariage est une alliance instituée par Dieu, pas un simple contrat social.",
+        "On s’engage devant Dieu, l’Église et les familles.",
+        "On cherche un compagnon de vie et de foi, pas une échappatoire à la solitude."
+      ],
+      "reflexion": [
+        "Pourquoi est-ce que je souhaite me marier ? Quelles sont mes vraies motivations ?",
+        "Qu’est-ce que l’idée d’« alliance » change à ma manière d’envisager le mariage ?"
       ],
       "quiz": [
-        { "q": "Selon Genèse 2, pourquoi Dieu a-t-il créé la femme ?", "options": ["Parce qu’il n’est pas bon que l’homme soit seul", "Parce que l’homme avait besoin d’un ouvrier", "Parce que le jardin était trop grand"], "answer": 0 },
-        { "q": "Que dit Jésus en Matthieu 19 à propos de l’union du mariage ?", "options": ["Le mariage est une affaire de famille uniquement", "Le mariage dure tant que les deux sont d’accord", "Ce que Dieu a uni, que l’homme ne le sépare pas"], "answer": 2 }
+        { "q": "Selon Genèse 2:18, pourquoi Dieu crée-t-il la femme ?", "options": ["Parce qu’il n’est pas bon que l’homme soit seul", "Parce que l’homme avait besoin d’un ouvrier", "Parce que le jardin était trop grand"], "answer": 0 },
+        { "q": "Que dit Jésus en Matthieu 19 à propos de l’union du mariage ?", "options": ["Le mariage dure tant que les deux sont d’accord", "Ce que Dieu a uni, que l’homme ne le sépare pas", "Le mariage est une affaire de famille uniquement"], "answer": 1 },
+        { "q": "Comment Malachie 2:14 présente-t-il le mariage ?", "options": ["Comme un simple arrangement social", "Comme une alliance dont Dieu est témoin", "Comme une obligation réservée aux responsables"], "answer": 1 },
+        { "q": "Quelle est la bonne motivation pour se marier ?", "options": ["Échapper à la solitude", "Respecter l’âge que la société attend", "Bâtir avec un compagnon de foi un foyer qui honore Dieu"], "answer": 2 }
       ]
     },
     {
       "id": 2,
-      "title": "Aimer et respecter",
-      "refs": "Éphésiens 5:21-33 ; 1 Pierre 3:7",
-      "text": [
-        "La Bible décrit un mariage où chacun donne : le mari aime sa femme comme le Christ a aimé l’Église, jusqu’à se donner lui-même ; l’épouse respecte son mari. Tous deux se soumettent les uns aux autres dans la crainte du Christ.",
-        "Cet amour est une décision de chaque jour, pas seulement un sentiment. Il se prépare dès maintenant, dans la manière dont on traite ses proches et ses frères et sœurs en Christ."
+      "title": "Se connaître avant de s’engager",
+      "refs": "Psaume 139:14 ; Proverbes 4:23 ; 1 Corinthiens 7:7 ; Philippiens 4:11-13",
+      "duree": 10,
+      "intro": "On ne peut pas bien aimer quelqu’un si l’on ne sait pas qui l’on est.",
+      "sections": [
+        {
+          "title": "Mon identité en Christ",
+          "paragraphs": [
+            "Ma valeur ne dépend ni de mon statut matrimonial, ni du regard des autres. Dieu m’a formé avec soin (Psaume 139:14) et je suis aimé avant d’être marié. Une personne qui trouve son identité en Christ n’attend pas de son conjoint qu’il comble tous ses manques.",
+            "Le contentement est un apprentissage (Philippiens 4:11-13). Paul reconnaît que le célibat comme le mariage sont des dons (1 Corinthiens 7:7) : on peut servir Dieu pleinement dans les deux situations."
+          ]
+        },
+        {
+          "title": "Faire le point sur soi",
+          "paragraphs": [
+            "Avant de s’engager, il est sage d’examiner son cœur (Proverbes 4:23) : son caractère, ses blessures, ses habitudes, sa stabilité spirituelle, ses finances, ses objectifs de vie. Les blessures non guéries (deuils, rejets, expériences passées) se retrouvent toujours dans le couple. En parler avec un pasteur ou un conseiller mûr vaut mieux que de les ignorer."
+          ]
+        }
+      ],
+      "retenir": [
+        "Mon identité repose sur Dieu, pas sur ma situation matrimoniale.",
+        "Célibat et mariage sont tous deux des appels et des dons.",
+        "Mieux vaut traiter ses blessures avant le mariage que les y apporter."
+      ],
+      "reflexion": [
+        "Quelles sont mes trois principales qualités et mes trois principaux points à améliorer ?",
+        "Y a-t-il une blessure ou une habitude dont je dois parler à quelqu’un avant de m’engager ?"
       ],
       "quiz": [
-        { "q": "Éphésiens 5 compare l’amour du mari à celui de qui ?", "options": ["D’un roi pour son peuple", "Du Christ pour l’Église", "D’un berger pour ses brebis"], "answer": 1 },
-        { "q": "Quelle attitude Éphésiens 5:21 demande-t-il aux deux époux ?", "options": ["Se soumettre les uns aux autres dans la crainte du Christ", "Chacun garde son indépendance", "Le plus âgé décide de tout"], "answer": 0 }
+        { "q": "Que signifie fonder son identité en Christ ?", "options": ["Ma valeur dépend de ma situation matrimoniale", "Ma valeur vient de l’amour de Dieu, avant même le mariage", "Ma valeur dépend du regard de ma famille"], "answer": 1 },
+        { "q": "Comment 1 Corinthiens 7:7 présente-t-il le célibat et le mariage ?", "options": ["Comme deux dons que Dieu accorde", "Comme une punition et une récompense", "Comme deux étapes obligatoires pour tous"], "answer": 0 },
+        { "q": "Pourquoi faut-il traiter ses blessures avant le mariage ?", "options": ["Parce qu’elles disparaissent d’elles-mêmes", "Parce que le conjoint doit les guérir seul", "Parce qu’elles se retrouvent dans le couple si on les ignore"], "answer": 2 },
+        { "q": "Que recommande Proverbes 4:23 ?", "options": ["Garder son cœur plus que toute autre chose", "Cacher ses émotions aux autres", "Suivre toujours son premier sentiment"], "answer": 0 }
       ]
     },
     {
       "id": 3,
-      "title": "Communiquer et pardonner",
-      "refs": "Éphésiens 4:26, 32 ; Proverbes 15:1 ; Colossiens 3:13",
-      "text": [
-        "Tous les couples vivent des désaccords. La Bible ne demande pas de les éviter mais de les traiter avec sagesse : parler avec douceur, ne pas laisser la colère s’installer, et pardonner comme le Seigneur a pardonné.",
-        "Apprendre à écouter, à reconnaître ses torts et à demander pardon est l’une des meilleures préparations au mariage."
+      "title": "Bien choisir son conjoint",
+      "refs": "2 Corinthiens 6:14 ; Proverbes 11:14 ; Proverbes 31:10-31 ; Ruth 3:11 ; Psaume 37:4-5",
+      "duree": 12,
+      "intro": "Choisir un conjoint est l’une des décisions les plus importantes de la vie : elle se prend avec prière, sagesse et conseil.",
+      "sections": [
+        {
+          "title": "Les critères essentiels",
+          "paragraphs": [
+            "Le premier critère est la foi partagée : la Bible déconseille de s’unir étroitement à ceux qui ne partagent pas la foi (2 Corinthiens 6:14). Un couple avance ensemble ; il lui faut une direction spirituelle commune.",
+            "Vient ensuite le caractère, plus important que l’apparence. La femme vertueuse des Proverbes (31:10-31) et Ruth, dont toute la ville reconnaissait la valeur (Ruth 3:11), montrent ce qui compte : la fidélité, l’humilité, l’amour du travail, la générosité et la capacité à pardonner."
+          ]
+        },
+        {
+          "title": "Discerner avec sagesse",
+          "paragraphs": [
+            "Prier ne dispense pas de réfléchir. Confiez votre projet à Dieu (Psaume 37:4-5), puis demandez conseil : le salut se trouve dans le grand nombre de conseillers (Proverbes 11:14). Observez la personne dans la durée, dans les moments difficiles et dans sa manière de traiter les autres.",
+            "Méfiez-vous de la précipitation, des promesses trop belles et de celui ou celle qui demande de cacher la relation à votre pasteur ou à votre famille."
+          ]
+        }
+      ],
+      "retenir": [
+        "La foi partagée est le premier critère.",
+        "Le caractère compte plus que l’apparence.",
+        "On discerne avec la prière, le temps et le conseil de personnes mûres."
+      ],
+      "reflexion": [
+        "Quelles sont mes trois conditions non négociables pour un futur conjoint ?",
+        "Qui sont les personnes mûres à qui je peux demander conseil ?"
       ],
       "quiz": [
-        { "q": "Que recommande Éphésiens 4:26 à propos de la colère ?", "options": ["Ne jamais l’exprimer", "Attendre une semaine avant de parler", "Que le soleil ne se couche pas sur elle"], "answer": 2 },
-        { "q": "Selon Proverbes 15:1, qu’est-ce qui apaise la fureur ?", "options": ["Une réponse douce", "Le silence prolongé", "Une réponse ferme"], "answer": 0 }
+        { "q": "Quel est le premier critère de choix d’un conjoint chrétien ?", "options": ["La beauté", "La foi partagée", "La situation financière"], "answer": 1 },
+        { "q": "Que déconseille 2 Corinthiens 6:14 ?", "options": ["Se marier avant d’avoir un emploi", "Prier avant de choisir", "S’unir étroitement à quelqu’un qui ne partage pas la foi"], "answer": 2 },
+        { "q": "Comment bien discerner le choix d’un conjoint ?", "options": ["Décider seul dès que l’on ressent un fort sentiment", "Prier, observer dans la durée et demander conseil", "Attendre un signe sans en parler à personne"], "answer": 1 },
+        { "q": "Lequel de ces signes appelle à la prudence ?", "options": ["La personne demande de cacher la relation à votre pasteur et à votre famille", "La personne accepte de rencontrer votre pasteur", "La personne prie avec vous"], "answer": 0 }
       ]
     },
     {
       "id": 4,
-      "title": "Pureté et préparation",
-      "refs": "1 Thessaloniciens 4:3-7 ; Hébreux 13:4",
-      "text": [
-        "Dieu appelle ses enfants à la sainteté et à la maîtrise de soi avant le mariage. L’intimité physique est réservée au mariage, que l’Écriture invite à honorer.",
-        "Vivre cette période dans la pureté protège la confiance du futur couple. Entourez-vous de conseils : pasteur, responsables, couples mûrs dans la foi."
+      "title": "Fréquentation, pureté et fiançailles",
+      "refs": "1 Thessaloniciens 4:3-7 ; 1 Timothée 5:2 ; Cantique des Cantiques 2:7 ; Hébreux 13:4",
+      "duree": 12,
+      "intro": "La période qui précède le mariage prépare le couple : elle se vit dans la pureté et sous le regard de l’Église.",
+      "sections": [
+        {
+          "title": "Une relation qui prépare",
+          "paragraphs": [
+            "Une fréquentation chrétienne a un but : discerner si l’on peut s’engager pour la vie. Elle ne se vit ni en secret, ni sans limites. Fixez-vous dès le début des règles claires : lieux publics ou en groupe, limites physiques, horaires, accompagnement par un couple mûr ou par votre pasteur. Paul invite à traiter les jeunes femmes comme des sœurs, en toute pureté (1 Timothée 5:2)."
+          ]
+        },
+        {
+          "title": "Pureté et maîtrise de soi",
+          "paragraphs": [
+            "Dieu appelle ses enfants à la sainteté et à réserver l’intimité sexuelle au mariage (1 Thessaloniciens 4:3-7 ; Hébreux 13:4). Le Cantique des Cantiques invite à ne pas éveiller l’amour avant le moment voulu (2:7), c’est-à-dire à ne pas précipiter l’intimité.",
+            "Cette pureté protège la confiance du futur couple. Si l’on a échoué, la grâce de Dieu et la repentance restent offertes : il est bon de se faire accompagner par un pasteur."
+          ]
+        },
+        {
+          "title": "Les fiançailles",
+          "paragraphs": [
+            "Les fiançailles sont un engagement public de se marier. Elles se préparent avec les familles et le pasteur, avec une date réaliste, les examens médicaux (voir le module 9) et des échanges francs sur les attentes de chacun."
+          ]
+        }
+      ],
+      "retenir": [
+        "Une fréquentation a un but : discerner un engagement, pas passer le temps.",
+        "On se fixe des limites claires et on se fait accompagner.",
+        "La pureté protège la confiance du futur couple ; la grâce reste offerte à celui qui s’est égaré."
+      ],
+      "reflexion": [
+        "Quelles limites précises est-ce que je me fixe, et avec qui est-ce que j’en parle ?",
+        "Qui peut m’accompagner pendant cette période ?"
       ],
       "quiz": [
-        { "q": "Comment Hébreux 13:4 invite-t-il à considérer le mariage ?", "options": ["Comme facultatif pour le chrétien", "Comme une union à honorer", "Comme une étape à retarder le plus possible"], "answer": 1 },
-        { "q": "Quel est le but de vivre cette période dans la pureté ?", "options": ["Prouver sa valeur aux autres", "Éviter que la famille ne s’en aperçoive", "Protéger la confiance du futur couple"], "answer": 2 }
+        { "q": "Quel est le but d’une fréquentation chrétienne ?", "options": ["Passer du temps ensemble sans engagement", "Discerner si l’on peut s’engager pour la vie", "Tester la compatibilité physique"], "answer": 1 },
+        { "q": "Quelle attitude est recommandée pendant cette période ?", "options": ["Se fixer des limites claires et se faire accompagner", "Garder la relation secrète", "Éviter d’en parler à son pasteur"], "answer": 0 },
+        { "q": "Pourquoi vivre la pureté avant le mariage ?", "options": ["Pour impressionner l’entourage", "Parce que la société l’exige", "Pour obéir à Dieu et protéger la confiance du futur couple"], "answer": 2 },
+        { "q": "Que faire si l’on a échoué dans ce domaine ?", "options": ["Cacher la faute pour toujours", "Se repentir, recevoir la grâce de Dieu et se faire accompagner", "Rompre avec tous ses amis"], "answer": 1 }
       ]
     },
     {
       "id": 5,
-      "title": "Familles, argent et projet de vie",
-      "refs": "Genèse 2:24 ; Proverbes 24:3 ; Luc 14:28",
-      "text": [
-        "« L’homme quittera son père et sa mère » : le mariage fonde un nouveau foyer, tout en gardant le respect des deux familles. Il faut préparer cette transition en parlant clairement des attentes de chacun.",
-        "L’argent, le lieu de vie, le travail et les enfants se discutent avant le mariage. Jésus invite à calculer la dépense avant de bâtir, et les Proverbes rappellent qu’une maison se construit par la sagesse."
+      "title": "Aimer et respecter",
+      "refs": "Éphésiens 5:21-33 ; 1 Pierre 3:7 ; Colossiens 3:18-19 ; 1 Corinthiens 13:4-7",
+      "duree": 10,
+      "intro": "La Bible décrit un mariage où chacun donne, avec le Christ pour modèle.",
+      "sections": [
+        {
+          "title": "Le modèle du Christ",
+          "paragraphs": [
+            "Éphésiens 5 compare l’amour du mari à celui du Christ pour l’Église, qui s’est donné lui-même pour elle (5:25). Le mari est appelé à aimer, protéger, honorer et servir sa femme, sans dureté (Colossiens 3:19 ; 1 Pierre 3:7). L’épouse est appelée à respecter son mari (Éphésiens 5:33). Tous deux sont appelés à se soumettre les uns aux autres dans la crainte du Christ (Éphésiens 5:21)."
+          ]
+        },
+        {
+          "title": "Un amour qui se décide",
+          "paragraphs": [
+            "L’amour biblique ne se réduit pas à un sentiment. 1 Corinthiens 13:4-7 le décrit par des actes : patience, bonté, absence d’envie et d’orgueil, refus de la colère, joie dans la vérité. Il se prépare dès maintenant, dans la manière de traiter ses proches et ses frères et sœurs en Christ.",
+            "Les rôles dans le couple peuvent être compris et vécus différemment selon les Églises : parlez-en avec votre pasteur."
+          ]
+        }
+      ],
+      "retenir": [
+        "Le mari aime comme le Christ aime l’Église ; l’épouse respecte son mari.",
+        "Tous deux se soumettent les uns aux autres dans la crainte du Christ.",
+        "L’amour est une décision quotidienne faite d’actes."
+      ],
+      "reflexion": [
+        "Dans quels domaines ai-je du mal à servir plutôt qu’à être servi ?",
+        "Quels actes concrets d’amour et de respect puis-je pratiquer dès aujourd’hui ?"
+      ],
+      "quiz": [
+        { "q": "Éphésiens 5 compare l’amour du mari à celui de qui ?", "options": ["D’un roi pour son peuple", "Du Christ pour l’Église", "D’un berger pour ses brebis"], "answer": 1 },
+        { "q": "Que demande Éphésiens 5:21 aux deux époux ?", "options": ["Chacun garde son indépendance", "Le plus âgé décide de tout", "Se soumettre les uns aux autres dans la crainte du Christ"], "answer": 2 },
+        { "q": "Comment 1 Corinthiens 13 décrit-il l’amour ?", "options": ["Par des actes : patience, bonté, absence d’orgueil", "Par un sentiment fort au début de la relation", "Par l’absence de désaccord"], "answer": 0 },
+        { "q": "Que demande Colossiens 3:19 aux maris ?", "options": ["De diriger sans rendre de comptes", "D’aimer leur femme et de ne pas être durs envers elle", "De laisser leur femme tout gérer"], "answer": 1 }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Communiquer, résoudre les conflits et pardonner",
+      "refs": "Éphésiens 4:26, 29, 32 ; Proverbes 15:1 ; Jacques 1:19 ; Matthieu 18:15, 21-22 ; Colossiens 3:13",
+      "duree": 12,
+      "intro": "Tous les couples ont des désaccords : ce qui compte, c’est la manière de les traverser.",
+      "sections": [
+        {
+          "title": "Parler et écouter",
+          "paragraphs": [
+            "Jacques 1:19 invite à être prompt à écouter, lent à parler, lent à se mettre en colère. Une réponse douce calme la fureur (Proverbes 15:1). Parlez avec respect, sans reproches généralisants (« tu ne fais jamais… »), écoutez pour comprendre avant de répondre, et choisissez le bon moment pour aborder un sujet difficile."
+          ]
+        },
+        {
+          "title": "Régler les conflits",
+          "paragraphs": [
+            "Ne laissez pas le soleil se coucher sur votre colère (Éphésiens 4:26) : traitez les problèmes vite, sans les accumuler. Si un désaccord persiste, faites appel à une personne mûre, comme Jésus le recommande en Matthieu 18:15-17. Évitez les paroles qui blessent et recherchez celles qui édifient (Éphésiens 4:29)."
+          ]
+        },
+        {
+          "title": "Pardonner",
+          "paragraphs": [
+            "Pardonner, c’est refuser de garder rancune, comme le Seigneur nous a pardonné (Colossiens 3:13). Jésus demande de pardonner sans compter (Matthieu 18:21-22). Le pardon n’excuse pas le mal et n’efface pas toujours ses conséquences, mais il libère le couple de l’amertume. Demander pardon avec des mots simples est un acte de courage."
+          ]
+        }
+      ],
+      "retenir": [
+        "Écouter avant de parler, parler avec douceur.",
+        "Traiter les conflits rapidement, sans laisser la colère s’installer.",
+        "Pardonner comme le Seigneur pardonne, et savoir demander pardon."
+      ],
+      "reflexion": [
+        "Comment est-ce que je réagis habituellement quand je suis en colère ?",
+        "Y a-t-il quelqu’un à qui je dois demander pardon ou que je dois pardonner ?"
+      ],
+      "quiz": [
+        { "q": "Selon Jacques 1:19, comment doit-on être ?", "options": ["Prompt à parler, lent à écouter", "Prompt à écouter, lent à parler et à se mettre en colère", "Lent à pardonner"], "answer": 1 },
+        { "q": "Que recommande Éphésiens 4:26 à propos de la colère ?", "options": ["Ne pas laisser le soleil se coucher sur sa colère", "Ne jamais l’exprimer", "Attendre une semaine avant d’en parler"], "answer": 0 },
+        { "q": "Que dit Proverbes 15:1 ?", "options": ["Une réponse ferme apaise la fureur", "Le silence est toujours la meilleure réponse", "Une réponse douce apaise la fureur"], "answer": 2 },
+        { "q": "Combien de fois Jésus demande-t-il de pardonner (Matthieu 18:21-22) ?", "options": ["Sans compter, indéfiniment", "Trois fois", "Une seule fois"], "answer": 0 }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Argent, travail et projet de vie",
+      "refs": "Luc 14:28 ; Proverbes 21:5 ; Proverbes 22:7 ; Proverbes 24:3-4 ; 1 Timothée 5:8",
+      "duree": 10,
+      "intro": "L’argent est l’une des premières causes de tension dans les couples : il se prépare avant le mariage.",
+      "sections": [
+        {
+          "title": "Parler d’argent avant de se marier",
+          "paragraphs": [
+            "Jésus invite à calculer la dépense avant de bâtir (Luc 14:28). Avant le mariage, parlez ouvertement de vos revenus, de vos dettes, de vos engagements envers vos familles, de vos projets (logement, études, entreprise) et de votre manière de donner à l’Église. Le mariage commence dans la transparence."
+          ]
+        },
+        {
+          "title": "Gérer avec sagesse",
+          "paragraphs": [
+            "Les Proverbes recommandent la planification (21:5) et mettent en garde contre l’endettement : l’emprunteur est l’esclave de celui qui prête (22:7). Établissez un budget commun, une épargne de sécurité et des priorités claires.",
+            "Le mari est responsable de pourvoir aux besoins de sa famille (1 Timothée 5:8), mais la répartition du travail se décide d’un commun accord. Une maison se bâtit par la sagesse (Proverbes 24:3-4)."
+          ]
+        }
+      ],
+      "retenir": [
+        "Parlez d’argent, de dettes et de projets avant le mariage, en toute transparence.",
+        "Évitez l’endettement et établissez un budget commun.",
+        "Calculer la dépense avant de bâtir est un acte de sagesse."
+      ],
+      "reflexion": [
+        "Quelle est ma situation financière réelle (revenus, dettes, engagements) ?",
+        "Suis-je prêt(e) à en parler ouvertement à mon futur conjoint ?"
+      ],
+      "quiz": [
+        { "q": "Que recommande Luc 14:28 avant de construire ?", "options": ["Calculer la dépense", "Emprunter le plus possible", "Attendre un signe"], "answer": 0 },
+        { "q": "Que dit Proverbes 22:7 de l’emprunteur ?", "options": ["Il est béni de Dieu", "Il est l’esclave de celui qui prête", "Il devient riche"], "answer": 1 },
+        { "q": "Que faut-il discuter avant le mariage ?", "options": ["Rien : l’argent s’arrange après le mariage", "Seulement la dot", "Les revenus, les dettes, les engagements familiaux et les projets"], "answer": 2 },
+        { "q": "Pourquoi établir un budget commun ?", "options": ["Pour que chacun contrôle l’autre", "Pour gérer ensemble avec transparence et sagesse", "Pour éviter de donner à l’Église"], "answer": 1 }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Familles, coutumes et dot",
+      "refs": "Genèse 2:24 ; Exode 20:12 ; Romains 12:18",
+      "duree": 10,
+      "intro": "On n’épouse pas seulement une personne : on entre aussi dans une famille et dans une culture.",
+      "sections": [
+        {
+          "title": "Quitter pour s’attacher",
+          "paragraphs": [
+            "« L’homme quittera son père et sa mère » (Genèse 2:24) : le mariage fonde un nouveau foyer, indépendant dans ses décisions, tout en continuant d’honorer ses parents (Exode 20:12). Cette transition se prépare avec bienveillance : les conseils des parents sont précieux, mais c’est le couple qui décide."
+          ]
+        },
+        {
+          "title": "Familles, coutumes et dot",
+          "paragraphs": [
+            "Dans beaucoup de régions, le mariage engage deux familles, avec des rites traditionnels et parfois une dot. Ces pratiques peuvent être une manière d’honorer et de remercier la famille, mais elles ne doivent devenir ni une pression, ni un marchandage.",
+            "Informez-vous tôt sur les attentes de chaque famille, parlez-en avec vos pasteurs et avec les aînés, et cherchez la paix avec tous (Romains 12:18). Examinez aussi les coutumes à la lumière de l’Évangile : on garde ce qui honore Dieu et on laisse de côté ce qui lui est contraire."
+          ]
+        }
+      ],
+      "retenir": [
+        "Le mariage fonde un nouveau foyer sans cesser d’honorer les parents.",
+        "Informez-vous tôt des attentes des deux familles.",
+        "Les coutumes s’examinent à la lumière de l’Évangile, dans un esprit de paix."
+      ],
+      "reflexion": [
+        "Quelles sont les attentes de ma famille et de la sienne, et qu’est-ce qui me met mal à l’aise ?",
+        "Quels aînés ou pasteurs peuvent nous aider à en parler en paix ?"
       ],
       "quiz": [
         { "q": "Que signifie « quitter son père et sa mère » (Genèse 2:24) ?", "options": ["Fonder un nouveau foyer tout en respectant les deux familles", "Couper tout contact avec ses parents", "S’installer chez les parents de l’épouse"], "answer": 0 },
-        { "q": "Que recommande Luc 14:28 avant de construire une tour ?", "options": ["Demander un prêt", "Calculer la dépense", "Attendre un signe"], "answer": 1 }
+        { "q": "Que demande Exode 20:12 ?", "options": ["Quitter la maison à 18 ans", "Honorer son père et sa mère", "Éviter de consulter ses parents"], "answer": 1 },
+        { "q": "Comment aborder la dot et les coutumes ?", "options": ["En parler tôt avec les familles, les pasteurs et les aînés, dans un esprit de paix", "Les ignorer complètement", "Céder à toutes les exigences pour éviter les tensions"], "answer": 0 },
+        { "q": "Que faire des coutumes à la lumière de l’Évangile ?", "options": ["Tout garder sans examen", "Tout rejeter par principe", "Garder ce qui honore Dieu et laisser ce qui lui est contraire"], "answer": 2 }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Intimité, enfants et santé",
+      "refs": "1 Corinthiens 7:3-5 ; Proverbes 5:18-19 ; Proverbes 22:3 ; Psaume 127:3",
+      "duree": 14,
+      "intro": "Le mariage engage aussi le corps et l’avenir : l’intimité, les enfants, la santé.",
+      "sections": [
+        {
+          "title": "L’intimité dans le mariage",
+          "paragraphs": [
+            "La Bible présente l’intimité du couple comme un don de Dieu, vécu dans l’amour et le respect mutuel : les époux ne se refusent pas l’un à l’autre sans accord (1 Corinthiens 7:3-5) et se réjouissent l’un de l’autre (Proverbes 5:18-19). Avant le mariage, parlez ensemble de vos attentes et de vos craintes, avec l’aide d’un pasteur ou d’un conseiller de couple."
+          ]
+        },
+        {
+          "title": "Les enfants",
+          "paragraphs": [
+            "Les enfants sont un don de Dieu (Psaume 127:3). Parlez avant le mariage du nombre d’enfants souhaité, de leur éducation, de la place de la foi dans le foyer, et de ce que vous ferez en cas de difficulté à avoir des enfants."
+          ]
+        },
+        {
+          "title": "La santé : les examens avant le mariage",
+          "paragraphs": [
+            "Se marier avec sagesse, c’est aussi se renseigner : l’homme prudent voit le mal et se met à l’abri (Proverbes 22:3). Avant les fiançailles, faites les examens médicaux conseillés par votre médecin : dépistages, groupe sanguin et facteur rhésus, génotype (AA, AS, SS).",
+            "Si le facteur rhésus de la femme est négatif et celui du mari positif, une grossesse peut demander un suivi médical particulier, que la médecine sait aujourd’hui bien encadrer. Deux personnes porteuses du trait drépanocytaire (AS) peuvent avoir un enfant atteint de drépanocytose : cela se discute avec un médecin avant de s’engager.",
+            "Ces informations ne sont pas des condamnations. Elles aident à décider en connaissance de cause, dans la prière et avec des conseils."
+          ]
+        }
+      ],
+      "retenir": [
+        "L’intimité est un don de Dieu, vécu dans l’amour et le respect mutuel.",
+        "Parlez des enfants, de leur éducation et de la foi avant le mariage.",
+        "Faites les examens médicaux conseillés (groupe sanguin, rhésus, génotype) et discutez-en avec un médecin."
+      ],
+      "reflexion": [
+        "Qu’est-ce que j’attends et qu’est-ce que je crains dans ce domaine ?",
+        "Ai-je déjà fait mes examens médicaux, et suis-je prêt(e) à en parler avec mon futur conjoint ?"
+      ],
+      "quiz": [
+        { "q": "Comment 1 Corinthiens 7:3-5 présente-t-il l’intimité du couple ?", "options": ["Comme un sujet interdit au couple", "Comme un droit réservé au mari", "Comme un don où chacun doit amour et respect à l’autre, d’un commun accord"], "answer": 2 },
+        { "q": "Que faut-il discuter avant le mariage au sujet des enfants ?", "options": ["Leur nombre souhaité, leur éducation et la place de la foi", "Rien : on verra plus tard", "Seulement leur prénom"], "answer": 0 },
+        { "q": "Pourquoi faire les examens médicaux avant le mariage ?", "options": ["Pour trouver un motif de rompre", "Pour décider en connaissance de cause, avec prudence et dans la prière", "Pour classer les personnes selon leur valeur"], "answer": 1 },
+        { "q": "Que faire si l’on découvre une incompatibilité médicale (rhésus, génotype) ?", "options": ["La cacher à l’autre", "En discuter avec un médecin et avec son pasteur avant de s’engager", "Rompre sans en parler"], "answer": 1 }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Bâtir un foyer qui honore Dieu",
+      "refs": "Josué 24:15 ; Psaume 127:1 ; Ecclésiaste 4:9-12 ; Actes 18:2-3, 26",
+      "duree": 10,
+      "intro": "Un foyer chrétien se construit autour de Dieu, de la prière et du service.",
+      "sections": [
+        {
+          "title": "Une vie spirituelle commune",
+          "paragraphs": [
+            "Josué déclare : moi et ma maison, nous servirons l’Éternel (Josué 24:15). Priez ensemble, lisez la Bible ensemble, participez ensemble à la vie de l’Église. Si l’Éternel ne bâtit la maison, ceux qui la bâtissent travaillent en vain (Psaume 127:1). Mieux vaut commencer ces habitudes avant le mariage."
+          ]
+        },
+        {
+          "title": "Deux valent mieux qu’un",
+          "paragraphs": [
+            "Ecclésiaste 4:9-12 rappelle que deux valent mieux qu’un : quand l’un tombe, l’autre le relève. Un couple fort n’est pas isolé : il s’entoure de frères et sœurs, d’un pasteur et de couples mûrs dans la foi.",
+            "Priscille et Aquilas servent le Seigneur ensemble, accueillent des croyants chez eux et instruisent Apollos avec patience (Actes 18:2-3, 26)."
+          ]
+        }
+      ],
+      "retenir": [
+        "Un foyer chrétien se construit autour de la prière, de la Parole et du service.",
+        "Deux valent mieux qu’un : le couple s’entoure d’une communauté.",
+        "Commencez ces habitudes avant le mariage."
+      ],
+      "reflexion": [
+        "Quelles habitudes spirituelles pouvons-nous commencer dès maintenant ?",
+        "Quel service pourrions-nous rendre ensemble à notre Église ?"
+      ],
+      "quiz": [
+        { "q": "Que déclare Josué en 24:15 ?", "options": ["Moi et ma maison, nous servirons l’Éternel", "Chacun choisira sa propre voie", "Mon foyer se débrouillera seul"], "answer": 0 },
+        { "q": "Que dit Psaume 127:1 ?", "options": ["Une maison se bâtit uniquement par l’argent", "La maison se construit sans aide", "Sans l’Éternel, ceux qui bâtissent la maison travaillent en vain"], "answer": 2 },
+        { "q": "Que rappelle Ecclésiaste 4:9-12 ?", "options": ["Il vaut mieux rester seul", "Deux valent mieux qu’un", "Le couple doit se suffire à lui-même"], "answer": 1 },
+        { "q": "Quel couple de la Bible a servi le Seigneur ensemble ?", "options": ["Priscille et Aquilas", "Caïn et Abel", "Saül et David"], "answer": 0 }
       ]
     }
   ]

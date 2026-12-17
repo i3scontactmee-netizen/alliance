@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import FORMATION from "../content/formation.json";
+import { deliver, render, MAILS } from "./mail.js";
 
 const MAX_FILE = 700_000; // octets : les fichiers sont stockés dans D1 (limite de 2 Mo par ligne)
 const MAX_NEW_CONTACTS_PER_DAY = 10;
@@ -20,7 +21,7 @@ const SCHEMA = [
     church TEXT, pastor_name TEXT, pastor_contact TEXT, pastor_note TEXT, acte_file TEXT, acte_status TEXT DEFAULT 'pending',
     pastor_status TEXT DEFAULT 'pending', status TEXT DEFAULT 'en_verification', role TEXT DEFAULT 'user', permissions TEXT,
     city TEXT, country TEXT, profession TEXT, languages TEXT, ministry TEXT, looking_for TEXT, bio TEXT, photo TEXT,
-    profile_done INTEGER DEFAULT 0, share_phone INTEGER DEFAULT 1, share_email INTEGER DEFAULT 1,
+    profile_done INTEGER DEFAULT 0, share_phone INTEGER DEFAULT 1, share_email INTEGER DEFAULT 1, blood_group TEXT, rhesus TEXT, health_consent_at TEXT,
     suspended INTEGER DEFAULT 0, suspend_reason TEXT, last_login TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)`,
   "CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, user_id INTEGER NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
   "CREATE TABLE IF NOT EXISTS progress(user_id INTEGER, module_id INTEGER, best_score INTEGER, passed INTEGER DEFAULT 0, PRIMARY KEY(user_id,module_id))",
@@ -51,6 +52,9 @@ let ready;
 function init(env) {
   ready ??= (async () => {
     await env.DB.batch(SCHEMA.map((s) => env.DB.prepare(s)));
+    // Bases créées avant l'ajout du groupe sanguin : on ajoute les colonnes manquantes
+    const cols = (await env.DB.prepare("SELECT name FROM pragma_table_info('users')").all()).results.map((r) => r.name);
+    for (const col of ["blood_group", "rhesus", "health_consent_at"]) if (!cols.includes(col)) await env.DB.prepare(`ALTER TABLE users ADD COLUMN ${col} TEXT`).run();
     const admin = await env.DB.prepare("SELECT 1 x FROM users WHERE role='admin'").first();
     if (!admin && env.ADMIN_PASSWORD)
       await env.DB.prepare("INSERT INTO users(username,email,password_hash,full_name,role,status) VALUES('admin',?,?,'Administrateur','admin','verifie')")
@@ -67,12 +71,23 @@ const body = async (c) => (await c.req.json().catch(() => ({}))) || {};
 const fail = (msg, status = 400) => Object.assign(new Error(msg), { status });
 const str = (v, n = 300) => String(v ?? "").trim().slice(0, n);
 
+// ---------- E-mails ----------
+const site = (c) => new URL(c.req.url).origin;
+// Envoi sans bloquer la réponse. Sans fournisseur configuré, le message (et son lien) apparaît dans les journaux du Worker.
+function notify(c, to, key, ...args) {
+  const msg = MAILS[key](site(c), ...args), { html, text } = render(msg);
+  c.executionCtx.waitUntil((async () => {
+    try { if (!(await deliver(c.env, to, msg.title, html, text))) console.log(`[E-MAIL non configuré] ${to} : ${msg.title}${msg.action ? " → " + msg.action.url : ""}`); }
+    catch (e) { console.error(`[E-MAIL] échec : ${e.message}`); }
+  })());
+}
+
 // ---------- Droits ----------
 const perms = (u) => (u.role === "admin" ? PERMS.map((p) => p.id) : JSON.parse(u.permissions || "[]"));
 const stage = (u) => ({ verifie: 1, formation_validee: 2 }[u.status] || 0);
 const pub = (u) => ({
   username: u.username, full_name: u.full_name, gender: u.gender, church: u.church, pastor_name: u.pastor_name, status: u.status,
-  acte_status: u.acte_status, pastor_status: u.pastor_status, role: u.role, profile_done: !!u.profile_done, permissions: perms(u),
+  acte_status: u.acte_status, pastor_status: u.pastor_status, role: u.role, profile_done: !!(u.profile_done && u.rhesus), permissions: perms(u),
 });
 const sid = (c) => (c.req.header("cookie") || "").split(/;\s*/).map((x) => x.split("=")).find((x) => x[0] === "sid")?.[1];
 
@@ -98,7 +113,18 @@ const adminOnly = async (c, next) => {
   await next();
 };
 const opposite = (u) => (u.gender === "homme" ? "femme" : "homme");
-const VISIBLE = "role='user' AND status='formation_validee' AND profile_done=1 AND suspended=0";
+const VISIBLE = "role='user' AND status='formation_validee' AND profile_done=1 AND suspended=0 AND rhesus IS NOT NULL";
+
+// Compatibilité rhésus : incompatible si la femme est Rh- et l'homme Rh+.
+// RHESUS_MODE : "filter" (défaut) masque ces profils l'un à l'autre, "warn" les montre avec un avertissement, "off" désactive le contrôle.
+const rhMode = (env) => (["filter", "warn", "off"].includes(env.RHESUS_MODE) ? env.RHESUS_MODE : "filter");
+const rhClash = (a, b) => { const w = a.gender === "femme" ? a : b, m = a.gender === "femme" ? b : a; return w.rhesus === "-" && m.rhesus === "+"; };
+// Le contrôle suppose que le groupe sanguin du membre est connu : profil complet exigé pour accéder aux rencontres
+const profileReady = async (c, next) => {
+  const u = c.get("user");
+  if (!u.profile_done || !u.rhesus) throw fail("Complétez votre profil, y compris le groupe sanguin, pour accéder aux rencontres.", 403);
+  await next();
+};
 
 // ---------- Fichiers (acte de naissance, photo) stockés dans D1 ----------
 async function saveFile(c, f) {
@@ -122,18 +148,22 @@ async function modulesFor(c, uid) {
   const modules = FORMATION.modules.map((m) => {
     const passed = !!p[m.id]?.passed, locked = !open;
     if (!passed) open = false;
-    return { id: m.id, title: m.title, passed, locked, best_score: p[m.id]?.best_score ?? null };
+    return { id: m.id, title: m.title, duree: m.duree, passed, locked, best_score: p[m.id]?.best_score ?? null };
   });
   return { c: FORMATION, modules };
 }
 
 // Statut global : vérifié seulement si l'acte est validé ET le pasteur a confirmé
 async function refresh(c, id) {
-  const u = await get(c, "SELECT acte_status a, pastor_status p, status st FROM users WHERE id=?", id);
+  const u = await get(c, "SELECT acte_status a, pastor_status p, status st, email FROM users WHERE id=?", id);
   let s = u.a === "approved" && u.p === "confirmed" ? "verifie" : u.a === "rejected" || u.p === "rejected" ? "refuse" : "en_verification";
   if (s === "verifie") { const m = (await modulesFor(c, id)).modules; if (m.length && m.every((x) => x.passed)) s = "formation_validee"; }
   await run(c, "UPDATE users SET status=? WHERE id=?", s, id);
-  if (s !== u.st) await log(c, id, "statut", `${SL[u.st]} → ${SL[s]}`);
+  if (s !== u.st) {
+    await log(c, id, "statut", `${SL[u.st]} → ${SL[s]}`);
+    const key = { verifie: "verifie", refuse: "refuse", formation_validee: "formation" }[s];
+    if (key) notify(c, u.email, key);
+  }
 }
 
 // Efface définitivement un membre : base de données et fichiers (acte de naissance, photo)
@@ -181,6 +211,7 @@ app.post("/api/register", async (c) => {
     throw fail("Ce nom d’utilisateur ou cet e-mail est déjà utilisé.", 409);
   }
   await log(c, id, "inscription", `Compte créé (${str(b.church, 150)}, pasteur ${str(b.pastor_name, 120)})`);
+  notify(c, str(b.email, 120).toLowerCase(), "inscription");
   return c.json({ ok: true });
 });
 
@@ -208,8 +239,7 @@ app.post("/api/forgot", async (c) => {
   const login = str((await body(c)).login, 120);
   const u = login && (await get(c, "SELECT * FROM users WHERE (email=? OR username=?) AND suspended=0", login.toLowerCase(), login));
   if (u && (await get(c, "SELECT COUNT(*) n FROM password_resets WHERE user_id=? AND created_at>datetime('now','-1 hour')", u.id)).n < 3) {
-    // Pas encore d'envoi d'e-mail : le lien apparaît dans les journaux du Worker, et l'administrateur peut en générer un depuis la fiche du membre.
-    console.log(`[MOT DE PASSE] Lien pour ${u.username} (${u.email}) : ${await makeResetToken(c, u.id)}`);
+    notify(c, u.email, "reset", await makeResetToken(c, u.id));
     await log(c, u.id, "mot de passe", "Réinitialisation demandée");
   }
   return c.json({ ok: true }); // même réponse que le compte existe ou non
@@ -223,6 +253,8 @@ app.post("/api/reset", async (c) => {
   await run(c, "UPDATE password_resets SET used=1 WHERE user_id=?", r.user_id);
   await run(c, "DELETE FROM sessions WHERE user_id=?", r.user_id);
   await log(c, r.user_id, "mot de passe", "Mot de passe réinitialisé");
+  const who = await get(c, "SELECT email FROM users WHERE id=?", r.user_id);
+  if (who) notify(c, who.email, "motdepasse");
   return c.json({ ok: true });
 });
 
@@ -233,6 +265,7 @@ app.post("/api/account/delete", auth, async (c) => {
   if (str(b.confirm).toUpperCase() !== "SUPPRIMER" || !(await checkPw(String(b.password || ""), u.password_hash)))
     throw fail("Mot de passe incorrect ou confirmation manquante (tapez SUPPRIMER).");
   await purgeUser(c, u, "Un membre a supprimé définitivement son compte");
+  notify(c, u.email, "supprime");
   c.header("Set-Cookie", "sid=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax");
   return c.json({ ok: true });
 });
@@ -249,7 +282,10 @@ async function findModule(c) {
 }
 app.get("/api/formation/:id", auth, needs(1), async (c) => {
   const m = await findModule(c);
-  return c.json({ id: m.id, title: m.title, refs: m.refs, text: m.text, quiz: m.quiz.map(({ q, options }) => ({ q, options })) });
+  return c.json({
+    id: m.id, position: FORMATION.modules.indexOf(m) + 1, total: FORMATION.modules.length, title: m.title, refs: m.refs, duree: m.duree, intro: m.intro,
+    sections: m.sections, retenir: m.retenir, reflexion: m.reflexion, quiz: m.quiz.map(({ q, options }) => ({ q, options })),
+  });
 });
 app.post("/api/formation/:id/quiz", auth, needs(1), async (c) => {
   const u = c.get("user"), m = await findModule(c), a = (await body(c)).answers;
@@ -262,7 +298,7 @@ app.post("/api/formation/:id/quiz", auth, needs(1), async (c) => {
   const done = (await modulesFor(c, u.id)).modules.every((x) => x.passed);
   if (done) {
     await run(c, "UPDATE users SET status='formation_validee' WHERE id=?", u.id);
-    if (u.status !== "formation_validee") await log(c, u.id, "statut", `${SL[u.status]} → ${SL.formation_validee}`);
+    if (u.status !== "formation_validee") { await log(c, u.id, "statut", `${SL[u.status]} → ${SL.formation_validee}`); notify(c, u.email, "formation"); }
   }
   return c.json({ score, passed: !!passed, results, done });
 });
@@ -273,42 +309,50 @@ app.get("/api/profile", auth, needs(2), (c) => {
   return c.json({
     id: u.id, username: u.username, church: u.church, has_photo: !!u.photo, age: Math.floor((Date.now() - new Date(u.birth_date)) / 31557600000),
     city: u.city, country: u.country, profession: u.profession, languages: u.languages, ministry: u.ministry, looking_for: u.looking_for, bio: u.bio,
-    share_phone: u.share_phone, share_email: u.share_email, profile_done: u.profile_done,
+    share_phone: u.share_phone, share_email: u.share_email, profile_done: !!(u.profile_done && u.rhesus), blood_group: u.blood_group, rhesus: u.rhesus, health_consent: !!u.health_consent_at,
   });
 });
 app.post("/api/profile", auth, needs(2), async (c) => {
   const u = c.get("user"), f = await c.req.formData(), v = (k, n = 150) => str(f.get(k), n);
   if (!v("city", 80) || !v("country", 80) || !v("bio", 1000)) throw fail("La ville, le pays et la présentation sont obligatoires.");
+  const bg = v("blood_group", 3), rh = v("rhesus", 1);
+  if (!["A", "B", "AB", "O"].includes(bg) || !["+", "-"].includes(rh)) throw fail("Indiquez votre groupe sanguin (A, B, AB ou O) et votre facteur rhésus (positif ou négatif).");
+  if (!f.get("health_consent")) throw fail("Vous devez accepter l’utilisation de votre groupe sanguin pour la compatibilité rhésus.");
   const photo = f.get("photo");
   if (photo && typeof photo !== "string" && photo.size && !/^image\/(jpeg|png)$/.test(photo.type)) throw fail("La photo doit être au format JPG ou PNG.");
   const fid = await saveFile(c, photo);
   if (fid && u.photo) await run(c, "DELETE FROM files WHERE id=?", u.photo);
-  await run(c, "UPDATE users SET city=?,country=?,profession=?,languages=?,ministry=?,looking_for=?,bio=?,share_phone=?,share_email=?,profile_done=1,photo=COALESCE(?,photo) WHERE id=?",
-    v("city", 80), v("country", 80), v("profession", 100), v("languages", 100), v("ministry"), v("looking_for", 500), v("bio", 1000),
+  await run(c, "UPDATE users SET city=?,country=?,profession=?,languages=?,ministry=?,looking_for=?,bio=?,blood_group=?,rhesus=?,health_consent_at=COALESCE(health_consent_at,datetime('now')),share_phone=?,share_email=?,profile_done=1,photo=COALESCE(?,photo) WHERE id=?",
+    v("city", 80), v("country", 80), v("profession", 100), v("languages", 100), v("ministry"), v("looking_for", 500), v("bio", 1000), bg, rh,
     f.get("share_phone") ? 1 : 0, f.get("share_email") ? 1 : 0, fid, u.id);
   await log(c, u.id, "profil", u.profile_done ? "Profil mis à jour" : "Profil complété");
   return c.json({ ok: true });
 });
-// Photos : visibles seulement par les membres ayant terminé la formation, et uniquement celles du genre opposé
-app.get("/api/photo/:id", auth, needs(2), async (c) => {
+// Photos : visibles seulement par les membres ayant terminé la formation, uniquement celles du genre opposé et compatibles
+app.get("/api/photo/:id", auth, needs(2), profileReady, async (c) => {
   const u = c.get("user");
-  const t = await get(c, `SELECT photo FROM users WHERE id=? AND photo IS NOT NULL AND (id=? OR (${VISIBLE} AND gender=?))`, c.req.param("id"), u.id, opposite(u));
-  return sendFile(c, t?.photo);
+  const t = await get(c, `SELECT photo,gender,rhesus FROM users WHERE id=? AND photo IS NOT NULL AND (id=? OR (${VISIBLE} AND gender=?))`, c.req.param("id"), u.id, opposite(u));
+  if (!t || (t.gender !== u.gender && rhMode(c.env) === "filter" && rhClash(u, t))) return c.notFound();
+  return sendFile(c, t.photo);
 });
-app.get("/api/rencontres", auth, needs(2), async (c) => {
-  const q = c.req.query(), age = "CAST((julianday('now')-julianday(birth_date))/365.25 AS INTEGER)", args = [opposite(c.get("user"))];
-  let sql = `SELECT id,username,${age} AS age,church,city,country,profession,languages,ministry,bio,looking_for,(photo IS NOT NULL) AS has_photo FROM users WHERE ${VISIBLE} AND gender=?`;
+app.get("/api/rencontres", auth, needs(2), profileReady, async (c) => {
+  const u = c.get("user"), mode = rhMode(c.env), q = c.req.query(), age = "CAST((julianday('now')-julianday(birth_date))/365.25 AS INTEGER)", args = [opposite(u)];
+  let sql = `SELECT id,username,${age} AS age,church,city,country,profession,languages,ministry,bio,looking_for,rhesus,(photo IS NOT NULL) AS has_photo FROM users WHERE ${VISIBLE} AND gender=?`;
+  if (mode === "filter" && u.gender === "femme" && u.rhesus === "-") sql += " AND rhesus!='+'";
+  if (mode === "filter" && u.gender === "homme" && u.rhesus === "+") sql += " AND rhesus!='-'";
   if (+q.min_age) { sql += ` AND ${age}>=?`; args.push(+q.min_age); }
   if (+q.max_age) { sql += ` AND ${age}<=?`; args.push(+q.max_age); }
   if (q.country) { sql += " AND country LIKE ?"; args.push(`%${str(q.country, 40)}%`); }
   if (q.city) { sql += " AND city LIKE ?"; args.push(`%${str(q.city, 40)}%`); }
-  return c.json(await all(c, sql + " ORDER BY id DESC LIMIT 50", ...args));
+  const rows = await all(c, sql + " ORDER BY id DESC LIMIT 50", ...args);
+  // Le groupe sanguin des autres membres n'est jamais envoyé au navigateur : seulement un avertissement en mode « warn »
+  return c.json(rows.map(({ rhesus, ...r }) => ({ ...r, rh_warning: mode === "warn" && rhClash(u, { gender: opposite(u), rhesus }) })));
 });
 // Contacts libres, avec une limite de nouveaux contacts par jour contre le harcèlement
-app.get("/api/rencontres/:id/contact", auth, needs(2), async (c) => {
+app.get("/api/rencontres/:id/contact", auth, needs(2), profileReady, async (c) => {
   const u = c.get("user"), id = c.req.param("id");
-  const t = await get(c, `SELECT username,phone,email,share_phone,share_email FROM users WHERE id=? AND ${VISIBLE} AND gender=?`, id, opposite(u));
-  if (!t) return c.notFound();
+  const t = await get(c, `SELECT username,phone,email,share_phone,share_email,gender,rhesus FROM users WHERE id=? AND ${VISIBLE} AND gender=?`, id, opposite(u));
+  if (!t || (rhMode(c.env) === "filter" && rhClash(u, t))) return c.notFound();
   if (!(await get(c, "SELECT 1 x FROM contact_views WHERE viewer_id=? AND target_id=?", u.id, id))) {
     const n = (await get(c, "SELECT COUNT(*) n FROM contact_views WHERE viewer_id=? AND at>=date('now')", u.id)).n;
     if (n >= MAX_NEW_CONTACTS_PER_DAY) throw fail(`Vous avez atteint la limite de ${MAX_NEW_CONTACTS_PER_DAY} nouveaux contacts par jour. Revenez demain.`, 429);
@@ -341,7 +385,7 @@ app.get("/api/admin/stats", auth, can("voir_comptes"), async (c) => {
     total: await n(), en_verification: await n("status='en_verification'"), verifie: await n("status='verifie'"), formation_validee: await n("status='formation_validee'"),
     refuse: await n("status='refuse'"), suspendus: await n("suspended=1"), hommes: await n("gender='homme'"), femmes: await n("gender='femme'"),
     actes_en_attente: await n("acte_status='pending'"), pasteurs_en_attente: await n("pastor_status='pending'"),
-    profils_visibles: await n("status='formation_validee' AND profile_done=1 AND suspended=0"), nouveaux_7j: await n("created_at>=datetime('now','-7 day')"),
+    profils_visibles: await n("status='formation_validee' AND profile_done=1 AND suspended=0 AND rhesus IS NOT NULL"), nouveaux_7j: await n("created_at>=datetime('now','-7 day')"),
   });
 });
 
@@ -377,6 +421,7 @@ app.post("/api/admin/users/:id/suspend", auth, can("gerer_statuts"), async (c) =
   await run(c, "UPDATE users SET suspended=?, suspend_reason=? WHERE id=?", on, on ? reason : null, t.id);
   if (on) await run(c, "DELETE FROM sessions WHERE user_id=?", t.id);
   await log(c, t.id, on ? "blocage" : "déblocage", reason, c.get("user").id);
+  notify(c, t.email, on ? "bloque" : "debloque");
   return c.json({ ok: true });
 });
 app.post("/api/admin/users/:id/note", auth, can("voir_comptes"), async (c) => {
@@ -395,6 +440,7 @@ app.post("/api/admin/users/:id/delete", auth, adminOnly, async (c) => {
   if (!reason) throw fail("Indiquez le motif de la suppression.");
   if (str(b.confirm) !== u.username) throw fail("Tapez le nom d’utilisateur du membre pour confirmer.");
   await purgeUser(c, u, `Compte supprimé par l’administrateur (motif : ${reason})`, c.get("user").id);
+  notify(c, u.email, "supprimeAdmin");
   return c.json({ ok: true });
 });
 

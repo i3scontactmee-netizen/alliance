@@ -120,7 +120,7 @@ async function dashboard() {
     ${step("Acte de naissance", me.acte_status, "Contrôlé par l’équipe pour confirmer votre âge.")}
     ${step("Confirmation du pasteur", me.pastor_status, `L’équipe contacte ${esc(me.pastor_name)} pour confirmer que vous êtes membre de ${esc(me.church)}.`)}
     ${step("Formation sur le mariage", rank === 2 ? "finished" : rank === 1 ? "todo" : "locked", `Obligatoire avant tout contact.${go}`)}
-    ${step("Rencontres", rank === 2 ? "unlocked" : "locked", `Entre hommes et femmes uniquement, après la formation.${rank === 2 ? `<br><span class="actions" style="margin-top:.6rem"><button class="main" id="srch">Chercher des profils</button><button class="ghost" id="prof">Mon profil</button></span>` : ""}`)}
+    ${step("Rencontres", rank === 2 ? "unlocked" : "locked", `Entre hommes et femmes uniquement, après la formation.${rank === 2 ? `<br><span class="actions" style="margin-top:.6rem">${me.profile_done ? `<button class="main" id="srch">Chercher des profils</button>` : ""}<button class="${me.profile_done ? "ghost" : "main"}" id="prof">${me.profile_done ? "Mon profil" : "Compléter mon profil"}</button></span>` : ""}`)}
   </ol>
   <p style="margin-top:2.5rem"><button class="ghost" id="del">Supprimer mon compte</button></p>`}`;
   document.getElementById("out").onclick = async () => { await post("/api/logout", {}); authView(); };
@@ -130,16 +130,20 @@ async function dashboard() {
   const dl = document.getElementById("del");
   if (dl) dl.onclick = deleteView;
   const sr = document.getElementById("srch");
-  if (sr) { sr.onclick = searchView; document.getElementById("prof").onclick = profileView; }
+  if (sr) sr.onclick = searchView;
+  const pf = document.getElementById("prof");
+  if (pf) pf.onclick = profileView;
 }
 
 async function formationView() {
-  const f = await api("/api/formation");
+  const f = await api("/api/formation"), done = f.modules.filter((m) => m.passed).length;
   app.innerHTML = `<header><h1 style="font-size:1.8rem">Formation</h1><button class="ghost" id="back">Retour</button></header>
-  <p>Réussissez le quiz de chaque module (${f.pass_mark} % minimum) pour ouvrir le suivant. Vous pouvez recommencer autant de fois que nécessaire.</p>
-  <ol class="path">${f.modules.map((m) => {
+  <p><b>${done} module${done > 1 ? "s" : ""} validé${done > 1 ? "s" : ""} sur ${f.modules.length}</b></p>
+  <div style="height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:0 0 1.25rem"><div style="height:100%;width:${Math.round((100 * done) / f.modules.length)}%;background:var(--ok)"></div></div>
+  <p>Chaque module comprend un enseignement, des points à retenir, des questions de réflexion et un quiz. Il faut ${f.pass_mark} % de bonnes réponses pour valider un module et ouvrir le suivant. Vous pouvez recommencer autant de fois que nécessaire.</p>
+  <ol class="path">${f.modules.map((m, i) => {
     const k = m.passed ? "done" : m.locked ? "lock" : "wait";
-    return `<li class="${k === "lock" ? "" : k}"><b>${esc(m.title)} <span class="s-${k}">· ${m.passed ? "Validé" : m.locked ? "Verrouillé" : "À faire"}</span></b>${m.locked ? "" : `<button class="ghost" data-m="${m.id}">${m.passed ? "Relire" : "Ouvrir"}</button>`}</li>`;
+    return `<li class="${k === "lock" ? "" : k}"><b>${i + 1}. ${esc(m.title)} <span class="s-${k}">— ${m.passed ? "Validé" : m.locked ? "Verrouillé" : "À faire"}</span></b><small>Environ ${m.duree} minutes</small>${m.locked ? "" : `<button class="ghost" style="margin-top:.5rem" data-m="${m.id}">${m.passed ? "Relire" : "Ouvrir"}</button>`}</li>`;
   }).join("")}</ol>`;
   document.getElementById("back").onclick = dashboard;
   app.querySelectorAll("button[data-m]").forEach((b) => b.onclick = () => moduleView(b.dataset.m));
@@ -147,9 +151,14 @@ async function formationView() {
 
 async function moduleView(id) {
   const m = await api(`/api/formation/${id}`);
+  const list = (items) => `<ul style="margin:.5rem 0 0;padding-left:1.2rem">${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
   app.innerHTML = `<header><h1 style="font-size:1.8rem">Formation</h1><button class="ghost" id="back">Retour</button></header>
-  <h2 style="margin-top:0">${esc(m.title)}</h2><p><small>${esc(m.refs)}</small></p>
-  ${m.text.map((p) => `<p>${esc(p)}</p>`).join("")}
+  <p><small>Module ${m.position} sur ${m.total}, environ ${m.duree} minutes</small></p>
+  <h2 style="margin-top:0">${esc(m.title)}</h2>
+  <p style="font-size:1.05rem">${esc(m.intro)}</p><p><small>Références : ${esc(m.refs)}</small></p>
+  ${m.sections.map((s) => `<h2 style="font-size:1.15rem">${esc(s.title)}</h2>${s.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}`).join("")}
+  <div class="card" style="border-left:4px solid var(--wine);margin-top:1.5rem"><b>À retenir</b>${list(m.retenir)}</div>
+  <div class="card"><b>Pour réfléchir</b><small>À discuter avec votre pasteur ou un conseiller. Ces questions ne sont pas notées.</small>${list(m.reflexion)}</div>
   <h2>Quiz</h2>
   <form id="q">${m.quiz.map((q, i) => `<fieldset class="card"><legend><b>${esc(q.q)}</b></legend>${q.options.map((o, j) =>
     `<label style="font-weight:400"><input type="radio" name="a${i}" value="${j}" required style="display:inline;width:auto;margin:0 .5rem 0 0">${esc(o)}</label>`).join("")}</fieldset>`).join("")}
@@ -173,12 +182,16 @@ async function moduleView(id) {
 function profileEdit(p) {
   const tx = (n, l, req = "") => field(n, l, "text", "", `value="${esc(p[n])}" ${req}`);
   const ta = (n, l, h, req = "") => `<label>${l}<textarea name="${n}" rows="3" maxlength="1000" ${req}>${esc(p[n])}</textarea>${h ? `<small>${h}</small>` : ""}</label>`;
+  const sel = (n, l, opts) => `<label>${l}<select name="${n}" required><option value="">Choisir</option>${opts.map(([v, t]) => `<option value="${v}" ${p[n] === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>`;
   const ck = (n, l) => `<label style="font-weight:400"><input type="checkbox" name="${n}" ${p[n] === 0 ? "" : "checked"} style="display:inline;width:auto;margin:0 .5rem 0 0">${l}</label>`;
   app.innerHTML = `<header><h1 style="font-size:1.8rem">Mon profil</h1><button class="ghost" id="back">Retour</button></header>
   <form id="pf"><div class="row">${tx("city", "Ville", "required")}${tx("country", "Pays", "required")}</div>
   ${tx("profession", "Profession")}${tx("languages", "Langues parlées")}${tx("ministry", "Service dans votre Église")}
   ${ta("looking_for", "Ce que vous attendez du mariage", "")}
   ${ta("bio", "Présentation", "Quelques lignes sur vous, votre foi et votre quotidien.", "required")}
+  <p style="margin:1.25rem 0 .5rem"><b>Santé et compatibilité</b><small>Indiquez votre groupe sanguin et votre facteur rhésus tels qu’ils figurent sur votre carte ou votre bilan. Ils servent uniquement à éviter de vous mettre en contact avec une personne dont le rhésus serait incompatible avec le vôtre. En cas de doute, faites d’abord le test.</small></p>
+  <div class="row">${sel("blood_group", "Groupe sanguin", [["A", "A"], ["B", "B"], ["AB", "AB"], ["O", "O"]])}${sel("rhesus", "Facteur rhésus", [["+", "Positif (+)"], ["-", "Négatif (−)"]])}</div>
+  <label style="font-weight:400"><input type="checkbox" name="health_consent" required ${p.health_consent ? "checked" : ""} style="display:inline;width:auto;margin:0 .5rem 0 0">J’accepte que mon groupe sanguin et mon facteur rhésus soient utilisés uniquement pour vérifier la compatibilité. Ils ne sont jamais affichés aux autres membres.</label>
   ${field("photo", "Photo de profil", "file", "JPG ou PNG, réduite automatiquement. Visible seulement par les membres qui ont terminé la formation.", "accept=image/jpeg,image/png")}
   ${ck("share_phone", "Partager mon téléphone avec les profils qui consultent mon contact")}${ck("share_email", "Partager mon e-mail avec les profils qui consultent mon contact")}
   <p><button class="main">Enregistrer mon profil</button></p></form><p class="err" id="err"></p>`;
@@ -199,6 +212,7 @@ function profileCard(u, own = false) {
     <h2 style="margin:0">${esc(u.username)}, ${u.age} ans</h2>
     <p style="margin:.2rem 0 .8rem;color:#56607a">${esc(u.city)}, ${esc(u.country)}<br>${esc(u.church)}</p>
     <dl style="margin:0">${rows.map(([l, v]) => `<dt style="font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:#56607a;margin-top:.7rem">${l}</dt><dd style="margin:.1rem 0 0">${esc(v)}</dd>`).join("")}</dl>
+    ${u.rh_warning ? `<p style="color:var(--wait)"><b>Compatibilité rhésus à vérifier avec un médecin avant de vous engager.</b></p>` : ""}
     ${own ? "" : `<p><button class="ghost" data-c="${u.id}">Voir le contact</button></p><p id="c${u.id}"></p>`}</div></div>`;
 }
 
@@ -208,6 +222,7 @@ async function profileView() {
   const shared = [p.share_phone && "votre téléphone", p.share_email && "votre e-mail"].filter(Boolean).join(" et ");
   app.innerHTML = `<header><h1 style="font-size:1.8rem">Mon profil</h1><button class="ghost" id="back">Retour</button></header>
   ${profileCard(p, true)}
+  <p>Groupe sanguin : <b>${esc(p.blood_group)}${p.rhesus === "+" ? "+" : "−"}</b>. Cette information n’est jamais affichée aux autres membres.</p>
   <p>Voici ce que voient les membres qui ont terminé la formation. ${shared ? `Vous partagez ${shared}.` : "Vous ne partagez aucun contact."}</p>
   <button class="main" id="edit">Modifier mon profil</button>`;
   document.getElementById("back").onclick = dashboard;
@@ -361,7 +376,7 @@ async function userDetail(p, me, id) {
     ${canDo(me, "valider_pasteurs") ? `<input id="pn" placeholder="Note (ex. appelé le 15/12, confirme)" maxlength="300" style="margin-top:.5rem"><div class="actions"><button class="ghost" data-a="pasteur" data-d="yes">Le pasteur confirme</button><button class="ghost" data-a="pasteur" data-d="no">Le pasteur refuse</button></div>` : ""}</div>
   <div class="card"><b>Formation</b>${table(["Module", "Meilleur score", "État"], u.modules.map((m) => `<tr><td>${esc(m.title)}</td><td>${m.best_score != null ? m.best_score + " %" : "Aucun"}</td><td>${m.passed ? "Validé" : "À faire"}</td></tr>`))}</div>
   <div class="card"><b>Profil et rencontres</b>
-    ${u.profile_done ? `${info("Lieu", u.city + ", " + u.country)}${info("Profession", u.profession)}${info("Langues", u.languages)}${info("Service", u.ministry)}${info("Attentes", u.looking_for)}${info("Présentation", u.bio)}` : "<p>Profil non complété.</p>"}
+    ${u.profile_done ? `${info("Lieu", u.city + ", " + u.country)}${info("Profession", u.profession)}${info("Langues", u.languages)}${info("Service", u.ministry)}${info("Attentes", u.looking_for)}${info("Présentation", u.bio)}${info("Groupe sanguin", u.blood_group && u.rhesus ? u.blood_group + (u.rhesus === "+" ? "+" : "−") : "")}` : "<p>Profil non complété.</p>"}
     ${info("A consulté le contact de", u.consulted.map((c) => c.username).join(", "))}${info("Son contact a été consulté par", u.consulted_by ? u.consulted_by + " personne(s)" : "")}</div>
   <h2>Note interne</h2><div class="card"><input id="nt" placeholder="Visible seulement par l’équipe" maxlength="500"><div class="actions" style="margin-top:.6rem"><button class="ghost" id="addnote">Ajouter la note</button></div></div>
   <h2>Évolution du compte</h2>${table(["Date", "Type", "Détail", "Par"], u.events.map((e) => `<tr><td>${fmt(e.at)}</td><td>${esc(e.type)}</td><td>${esc(e.detail)}</td><td>${esc(e.actor || "Le membre ou le système")}</td></tr>`))}

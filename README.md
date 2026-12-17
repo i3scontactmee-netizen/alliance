@@ -21,6 +21,43 @@ Elle tourne sur **Cloudflare Workers** avec une base **D1**, déployée automati
 Ensuite, chaque modification envoyée sur la branche principale de GitHub redéploie le site toute seule.
 Le contenu de la formation se modifie dans `content/formation.json`.
 
+## E-mails (facultatif, à brancher quand vous voulez)
+
+Le site envoie : lien de « mot de passe oublié », accusé d'inscription, résultat de la vérification, fin de formation,
+blocage / déblocage, mot de passe modifié, suppression de compte. Les e-mails ne donnent jamais le motif d'un refus ou d'un blocage.
+Tant que rien n'est configuré, ces messages (et les liens) apparaissent seulement dans les journaux du Worker, et
+l'administrateur peut générer un lien de 24 h depuis la fiche du membre.
+
+Pour activer l'envoi, ajoutez dans *Worker → Settings → Variables and Secrets* (puis *Deploy*) :
+
+| Nom | Type | Valeur |
+|---|---|---|
+| `MAIL_FROM` | Variable | `Alliance <noreply@votredomaine.com>` (adresse d'un domaine vérifié chez le fournisseur) |
+
+… puis **un seul** de ces trois jeux de variables :
+
+- **Resend** : `RESEND_API_KEY` (Secret). Offre gratuite ; il faut vérifier votre domaine (deux enregistrements DNS).
+- **Brevo** : `BREVO_API_KEY` (Secret). Offre gratuite ; vous pouvez valider une simple adresse d'expéditeur, mais
+  la délivrabilité est meilleure avec un domaine à vous.
+- **Cloudflare Email Service** (bêta) : `CF_ACCOUNT_ID` (Variable) et `CF_EMAIL_TOKEN` (Secret, jeton avec la permission
+  « Email Sending Write »). Nécessite le plan Workers Paid et un domaine géré par Cloudflare.
+
+Dans tous les cas il faut un nom de domaine à vous pour que les messages arrivent dans la boîte de réception.
+Un échec d'envoi n'interrompt jamais l'action du membre ; il est simplement noté dans les journaux (`[E-MAIL] échec`).
+
+## Compatibilité rhésus
+
+Chaque membre renseigne son groupe sanguin et son facteur rhésus dans son profil (consentement obligatoire).
+Ces informations ne sont **jamais** affichées aux autres membres ; l'administrateur les voit dans la fiche du compte.
+Un homme Rh+ et une femme Rh− sont considérés comme incompatibles. La variable `RHESUS_MODE` (*Settings → Variables and Secrets*) règle le comportement :
+
+- `filter` (par défaut) : ces deux profils ne se voient pas dans les recherches, et leurs photos et contacts sont bloqués ;
+- `warn` : ils se voient, avec un avertissement « à vérifier avec un médecin » ;
+- `off` : aucun contrôle.
+
+Les informations sont déclaratives (aucun justificatif n'est demandé). Un groupe sanguin est une donnée de santé :
+elle est supprimée avec le compte.
+
 ## À savoir
 
 - **Fichiers** : l'acte de naissance et la photo sont stockés dans la base D1 (700 Ko maximum chacun).
@@ -28,7 +65,5 @@ Le contenu de la formation se modifie dans `content/formation.json`.
   Le plan gratuit de D1 offre environ 500 Mo : prévoir R2 (stockage de fichiers) si les inscriptions montent.
 - **Mots de passe** : PBKDF2, 50 000 itérations par défaut pour tenir dans les 10 ms de calcul du plan gratuit.
   Avec le plan Workers Paid, ajoutez la variable `PBKDF2_ITERATIONS` = `100000` (maximum autorisé par Cloudflare).
-- **E-mails** : aucun e-mail n'est encore envoyé. Pour « mot de passe oublié », le lien apparaît dans les journaux
-  du Worker, et l'administrateur peut générer un lien de 24 h depuis la fiche du membre.
 - **Test en local** : `npm install`, copiez `.dev.vars.example` vers `.dev.vars`, puis `npm run dev`
   (la base est simulée sur votre machine).
