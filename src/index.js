@@ -199,13 +199,16 @@ app.post("/api/register", async (c) => {
   if (b.password.length < 8) throw fail("Le mot de passe doit contenir au moins 8 caractères.");
   const bd = new Date(b.birth_date);
   if (isNaN(bd) || (Date.now() - bd) / 31557600000 < 18) throw fail("L’inscription est réservée aux personnes de 18 ans et plus.");
+  const bg = str(b.blood_group, 3), rh = str(b.rhesus, 1);
+  if (!["A", "B", "AB", "O"].includes(bg) || !["+", "-"].includes(rh)) throw fail("Indiquez votre groupe sanguin (A, B, AB ou O) et votre facteur rhésus (positif ou négatif).");
+  if (!b.health_consent) throw fail("Vous devez accepter l’utilisation de votre groupe sanguin pour la compatibilité rhésus.");
   const fid = await saveFile(c, file);
   let id;
   try {
     id = (await run(c,
-      `INSERT INTO users(username,email,phone,password_hash,full_name,gender,birth_date,church,pastor_name,pastor_contact,acte_file) VALUES(?,?,?,?,?,?,?,?,?,?,?)`,
+      `INSERT INTO users(username,email,phone,password_hash,full_name,gender,birth_date,church,pastor_name,pastor_contact,acte_file,blood_group,rhesus,health_consent_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,datetime('now'))`,
       str(b.username, 60), str(b.email, 120).toLowerCase(), str(b.phone, 40) || null, await hashPw(c.env, b.password), str(b.full_name, 120), b.gender, b.birth_date,
-      str(b.church, 150), str(b.pastor_name, 120), str(b.pastor_contact, 120), fid)).meta.last_row_id;
+      str(b.church, 150), str(b.pastor_name, 120), str(b.pastor_contact, 120), fid, bg, rh)).meta.last_row_id;
   } catch {
     await run(c, "DELETE FROM files WHERE id=?", fid);
     throw fail("Ce nom d’utilisateur ou cet e-mail est déjà utilisé.", 409);

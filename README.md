@@ -47,7 +47,7 @@ Un échec d'envoi n'interrompt jamais l'action du membre ; il est simplement not
 
 ## Compatibilité rhésus
 
-Chaque membre renseigne son groupe sanguin et son facteur rhésus dans son profil (consentement obligatoire).
+Chaque membre renseigne son groupe sanguin et son facteur rhésus **dès l'inscription** (consentement obligatoire) ; il peut les corriger dans son profil.
 Ces informations ne sont **jamais** affichées aux autres membres ; l'administrateur les voit dans la fiche du compte.
 Un homme Rh+ et une femme Rh− sont considérés comme incompatibles. La variable `RHESUS_MODE` (*Settings → Variables and Secrets*) règle le comportement :
 
