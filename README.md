@@ -45,6 +45,14 @@ Pour activer l'envoi, ajoutez dans *Worker → Settings → Variables and Secret
 Dans tous les cas il faut un nom de domaine à vous pour que les messages arrivent dans la boîte de réception.
 Un échec d'envoi n'interrompt jamais l'action du membre ; il est simplement noté dans les journaux (`[E-MAIL] échec`).
 
+## Profil des membres
+
+Le profil guide la rédaction : situation matrimoniale et nombre d'enfants (obligatoires), niveau d'études, ancienneté dans la foi,
+ouverture à déménager, tranche d'âge recherchée, et une présentation de 150 caractères minimum avec une aide à la rédaction (« Composer ma présentation »).
+Le serveur refuse tout numéro de téléphone, e-mail ou lien dans les textes du profil : les contacts passent par le site.
+La tranche d'âge recherchée s'applique dans les deux sens : un profil n'est montré (profil, photo, contact) qu'aux personnes dont l'âge est dans la tranche qu'il recherche.
+Les recherches se filtrent par âge, pays, ville, situation, enfants, études, ancienneté dans la foi et ouverture à déménager.
+
 ## Compatibilité rhésus
 
 Chaque membre renseigne son groupe sanguin et son facteur rhésus **dès l'inscription** (consentement obligatoire) ; il peut les corriger dans son profil.
